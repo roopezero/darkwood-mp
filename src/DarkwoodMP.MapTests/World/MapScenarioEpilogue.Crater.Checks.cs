@@ -30,8 +30,9 @@ namespace DarkwoodMP.World
         /// <summary>
         /// "epicrater-enemies [LIST]": the crater's enemies are the host's.
         /// Host: our tracked enemies near our player, as LIST (net id, x, z;
-        /// joined by ";"). Client, with the host's LIST: none of our own
-        /// enemies near us runs (they're frozen), and each of the host's
+        /// joined by ";"); with "being", near the Being (we walk there).
+        /// Client, with the host's LIST: none of our own enemies near us
+        /// runs (they're frozen), and each of the host's
         /// within its range of us is shown here by id, near the host's spot
         /// (we walk up to the first of them first).
         /// </summary>
@@ -41,6 +42,14 @@ namespace DarkwoodMP.World
             var coop = Coop.Current;
             if (Plugin.Instance.Host.Session.IsHost)
             {
+                // "being": by the Being first, where the fight is.
+                Character being = BeingOf("2");
+                if (a.Length > 0 && a[0] == "being" && being != null)
+                {
+                    yield return Walk(being.transform.position, 600f);
+                    yield return new WaitForSeconds(2f);
+                }
+
                 var list = new List<string>();
                 foreach (var c in DreamEnemies())
                 {
@@ -67,15 +76,18 @@ namespace DarkwoodMP.World
             }
 
             // Near the host's enemies, so the host sends them to us.
-            if (a.Length > 0 && a[0] != "none")
+            if (a.Length > 0 && a[0].Contains(":"))
             {
                 string[] head = a[0].Split(';')[0].Split(':');
                 var spot = new Vector3(
                     float.Parse(head[1], CultureInfo.InvariantCulture),
                     P.transform.position.y,
                     float.Parse(head[2], CultureInfo.InvariantCulture));
-                yield return Walk(spot, 600f);
-                yield return new WaitForSeconds(3f);
+                if (Flat(spot - P.transform.position) > 2000f)
+                {
+                    yield return Walk(spot, 600f);
+                    yield return new WaitForSeconds(3f);
+                }
             }
 
             int running = 0;
@@ -94,7 +106,7 @@ namespace DarkwoodMP.World
             int missing = 0;
             string lost = "";
             Vector3 us = P.transform.position;
-            if (a.Length > 0 && a[0] != "none")
+            if (a.Length > 0 && a[0].Contains(":"))
             {
                 foreach (string item in a[0].Split(';'))
                 {

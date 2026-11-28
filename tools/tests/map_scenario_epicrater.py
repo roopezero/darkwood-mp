@@ -36,7 +36,7 @@ POST = [
     ("host", "epicrater-dump", "burned"),
     ("client", "epicrater-dump", "burned"),
     # The sleepers the Being's death woke are the host's too.
-    ("host", "epicrater-enemies", {"settle": 0}),
+    ("host", "epicrater-enemies", "being", {"settle": 0}),
     ("client", "epicrater-enemies", "{host:1}", {"settle": 0}),
     # The crawl to death, the pan and the outcomes, as in map_scenario_epilogue.py.
     ("host", "epilogue-crawl-die", {"settle": 0}),

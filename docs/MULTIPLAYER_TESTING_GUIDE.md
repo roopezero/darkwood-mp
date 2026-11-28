@@ -38,6 +38,10 @@ night, npcs, repair (a door and furniture repaired by the client stay repaired),
 which goes into the epilogue by itself (its `PRE_JOIN` steps check that before the client starts); the client then
 joins it there (the Tree's flag reaches it), and the epilogue goes through as in `map:epilogue`. `map:epilogue_late`
 is the same with the host playing on alone to the flat before the client joins, which must land in the flat.
+`map:epicrater` goes to the crater as `map:epilogue` does and checks that its enemies are the host's in both games
+(the client's own frozen, the host's shown by net id), that one killed by either player dies in both, and that the
+Being's two burnings and the fire they start run in both games; `EPICRATER_BY=client` has the client do the killing
+and burning instead of the host.
 `map:prologue` doesn't play the test world either: its module says `HOST_WORLD = "new"`, so the host
 starts a new game on a fresh copy of your saves (the prologue not skipped, hosting once the intro film is over) and
 the client joins it in the forest; `FINAL_AROUND_HOST = True` takes the final dumps around the host at the hideout.
