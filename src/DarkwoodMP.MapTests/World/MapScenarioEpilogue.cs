@@ -109,6 +109,7 @@ namespace DarkwoodMP.World
             Add("epilogue-outcomes", Outcomes, timeout: 300f);
             Add("epilogue-menu-works", MenuWorks, timeout: 200f);
             Add("epilogue-drop", Drop, timeout: 30f);
+            RegisterCrater();
         }
 
         private static string Where()

@@ -6,7 +6,7 @@ namespace DarkwoodMP.World.Story
         /// EpilogueSync.Playing.
         public bool Playing { get; init; }
 
-        /// The fire was shared already (EpilogueSync._burnShared).
+        /// These events were shared already (EpilogueSync._burnsShared).
         public bool Shared { get; init; }
 
         /// The events' name; null with no events.

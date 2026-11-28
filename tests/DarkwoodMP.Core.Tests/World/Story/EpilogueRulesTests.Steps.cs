@@ -139,8 +139,17 @@ namespace DarkwoodMP.Tests.World.Story
                 EpilogueRules.SharesBurn(facts).ShouldBeFalse();
             }
 
+            [Fact]
+            public void Shares_the_Beings_own_death_too()
+            {
+                var facts = Fire with { Name = "Istota_lv2_events" };
+
+                EpilogueRules.SharesBurn(facts).ShouldBeTrue();
+            }
+
             [Theory]
-            [InlineData("Istota_lv2_events")]
+            [InlineData("Istota_lv1_events_sounds")]
+            [InlineData("event_fire_START_FIRE")]
             [InlineData(null)]
             public void Doesnt_share_other_events(string name)
             {
@@ -168,7 +177,11 @@ namespace DarkwoodMP.Tests.World.Story
 
         public class Burned
         {
-            static readonly BurnFacts Found = new BurnFacts { Found = true };
+            static readonly BurnFacts Found = new BurnFacts
+            {
+                Found = true,
+                Name = "Istota_lv1_events",
+            };
 
             [Fact]
             public void Runs_the_events_here()
@@ -206,6 +219,45 @@ namespace DarkwoodMP.Tests.World.Story
                 var facts = Found with { Shared = true, Found = false };
 
                 EpilogueRules.Burned(facts).ShouldBe(BurnStep.Ignored);
+            }
+
+            [Fact]
+            public void Runs_the_Beings_own_death()
+            {
+                var facts = Found with { Name = "Istota_lv2_events" };
+
+                EpilogueRules.Burned(facts).ShouldBe(BurnStep.Runs);
+            }
+
+            [Theory]
+            [InlineData("event_fire_START_FIRE")]
+            [InlineData("")]
+            [InlineData(null)]
+            public void Ignores_events_that_arent_a_burning(string name)
+            {
+                var facts = Found with { Name = name };
+
+                EpilogueRules.Burned(facts).ShouldBe(BurnStep.Ignored);
+            }
+        }
+
+        public class IsBurnEvents
+        {
+            [Theory]
+            [InlineData("Istota_lv1_events")]
+            [InlineData("Istota_lv2_events")]
+            public void Takes_the_Beings_two_burnings(string name)
+            {
+                EpilogueRules.IsBurnEvents(name).ShouldBeTrue();
+            }
+
+            [Theory]
+            [InlineData("Istota_lv2_events_smiercIstoty")]
+            [InlineData("istota_lv1_events")]
+            [InlineData(null)]
+            public void Refuses_anything_else(string name)
+            {
+                EpilogueRules.IsBurnEvents(name).ShouldBeFalse();
             }
         }
     }

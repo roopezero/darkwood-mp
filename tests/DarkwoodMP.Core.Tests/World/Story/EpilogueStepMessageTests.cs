@@ -93,9 +93,19 @@ namespace DarkwoodMP.Tests.World.Story
             {
                 var w = Begun();
 
-                EpilogueStepMessage.WriteBurn(w);
+                EpilogueStepMessage.WriteBurn(w, "Istota_lv1_events");
 
                 Bytes(w).ShouldBe(Expected(4, "Istota_lv1_events"));
+            }
+
+            [Fact]
+            public void Names_the_Beings_own_death()
+            {
+                var w = Begun();
+
+                EpilogueStepMessage.WriteBurn(w, "Istota_lv2_events");
+
+                Bytes(w).ShouldBe(Expected(4, "Istota_lv2_events"));
             }
         }
 
@@ -106,7 +116,8 @@ namespace DarkwoodMP.Tests.World.Story
             {
                 var w = Begun();
 
-                EpilogueStepMessage.WriteBurnBy(w, 0x0102UL);
+                EpilogueStepMessage.WriteBurnBy(
+                    w, "Istota_lv1_events", 0x0102UL);
 
                 var who = new byte[] { 2, 1, 0, 0, 0, 0, 0, 0 };
                 var expected = Expected(4, "Istota_lv1_events").Concat(who);
@@ -135,7 +146,7 @@ namespace DarkwoodMP.Tests.World.Story
             public void Reads_the_player_after_a_hosts_burn()
             {
                 var w = Begun();
-                EpilogueStepMessage.WriteBurnBy(w, 77UL);
+                EpilogueStepMessage.WriteBurnBy(w, "Istota_lv2_events", 77UL);
                 var r = new PacketReader(w.Buffer, w.Length);
                 EpilogueStepMessage.Read(r);
 

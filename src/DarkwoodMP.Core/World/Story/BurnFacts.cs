@@ -3,11 +3,13 @@ namespace DarkwoodMP.World.Story
     /// Someone else set the Being on fire (EpilogueSync.Burned).
     public readonly struct BurnFacts
     {
-        /// The fire was shared already (EpilogueSync._burnShared).
+        /// These events were shared already (EpilogueSync._burnsShared).
         public bool Shared { get; init; }
 
-        /// A GameEvents named EpilogueRules.BurnEvents is in our game,
-        /// inactive ones too.
+        /// The events' name, as the step's value had it.
+        public string Name { get; init; }
+
+        /// A GameEvents of that name is in our game, inactive ones too.
         public bool Found { get; init; }
 
         /// Its fired.

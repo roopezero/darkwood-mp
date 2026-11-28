@@ -121,7 +121,8 @@ namespace DarkwoodMP.World.Places
         /// Client: whether the host runs the area our player is in: the world,
         /// or a separate location the host placed (so it has it at the same
         /// spot; one we loaded after the host didn't answer is ours alone), or
-        /// the shared level dream (SharedDream; the host dreams it too). Any
+        /// the shared level dream (SharedDream; the host dreams it too), or a
+        /// later part of the epilogue (LaterPart; every player is in it). Any
         /// other dream is our own.
         /// </summary>
         public static bool HostRunsHere()
@@ -138,7 +139,15 @@ namespace DarkwoodMP.World.Places
             bool dreamGivenUp = false;
             if (dreaming)
             {
+                // A later part of the epilogue is the host's to run too: every
+                // player is in it, so its enemies are the host's, as the shared
+                // level dream's are.
                 var loc = SharedDream();
+                if (loc == null)
+                {
+                    loc = LaterPart();
+                }
+
                 shared = loc != null;
                 if (shared)
                 {

@@ -19,6 +19,7 @@ namespace DarkwoodMP.Tests.World.Story
                 {
                     EpilogueRules.PanEvent,
                     EpilogueRules.BurnEvents,
+                    EpilogueRules.LastBurnEvents,
                     EpilogueRules.DreamPrefix,
                 };
 
@@ -26,6 +27,7 @@ namespace DarkwoodMP.Tests.World.Story
                 {
                     "epilogue_cameraPanOverBurningForest",
                     "Istota_lv1_events",
+                    "Istota_lv2_events",
                     "epilog_",
                 });
             }

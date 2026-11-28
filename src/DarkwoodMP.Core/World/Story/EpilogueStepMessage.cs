@@ -3,7 +3,8 @@ using DarkwoodMP.Net;
 namespace DarkwoodMP.World.Story
 {
     /// The bytes of MsgType.EpilogueStep: u8 the step, str the value; the
-    /// host's Burn adds u64 the player who set the fire. Each Write writes
+    /// host's Burn adds u64 the player who set the fire, and its value
+    /// names the crater's events that ran. Each Write writes
     /// the payload after Begin(MsgType.EpilogueStep).
     public static class EpilogueStepMessage
     {
@@ -32,17 +33,20 @@ namespace DarkwoodMP.World.Story
             Write(w, EpilogueStep.Crawled, "");
         }
 
-        /// Joiner: our player set the Being on fire (value: the crater's
-        /// events).
-        public static void WriteBurn(PacketWriter w)
+        /// Joiner: the Being burned in our game (value: the crater's events
+        /// that ran, EpilogueRules.BurnEvents or LastBurnEvents).
+        public static void WriteBurn(PacketWriter w, string events)
         {
-            Write(w, EpilogueStep.Burn, EpilogueRules.BurnEvents);
+            Write(w, EpilogueStep.Burn, events);
         }
 
-        /// Host: this player set the Being on fire.
-        public static void WriteBurnBy(PacketWriter w, ulong who)
+        /// Host: the Being burned (these events), by this player.
+        public static void WriteBurnBy(
+            PacketWriter w,
+            string events,
+            ulong who)
         {
-            WriteBurn(w);
+            WriteBurn(w, events);
             w.W.Write(who);
         }
 

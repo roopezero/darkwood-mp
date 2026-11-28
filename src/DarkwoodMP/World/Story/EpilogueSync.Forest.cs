@@ -378,7 +378,7 @@ namespace DarkwoodMP.World.Story
             var facts = new BurnShareFacts
             {
                 Playing = Playing,
-                Shared = _burnShared,
+                Shared = name != null && _burnsShared.Contains(name),
                 Name = name,
                 Replaying = _coop.Guards.Replaying,
                 InSession = s != null && s.Active,
@@ -389,28 +389,28 @@ namespace DarkwoodMP.World.Story
                 return;
             }
 
-            _burnShared = true;
+            _burnsShared.Add(name);
             Plugin.Log.LogInfo(
-                "[epilogue] our player set the Being on fire: the forest burns "
-                    + "for everyone");
+                $"[epilogue] the Being burned here ({name}): it burns for "
+                    + "everyone");
             var w = s.Begin(MsgType.EpilogueStep);
             if (s.IsHost)
             {
-                EpilogueStepMessage.WriteBurnBy(w, s.LocalId);
+                EpilogueStepMessage.WriteBurnBy(w, name, s.LocalId);
                 s.Broadcast(w, Channel.Control, reliable: true);
             }
             else
             {
-                EpilogueStepMessage.WriteBurn(w);
+                EpilogueStepMessage.WriteBurn(w, name);
                 s.SendToHost(w, Channel.Control, reliable: true);
             }
         }
 
         /// <summary>
-        /// Someone else set the Being on fire: run the same events here (the
-        /// host passes it on first).
+        /// The Being burned in another game (these events ran there): run
+        /// the same events here (the host passes it on first).
         /// </summary>
-        private void Burned(ulong who)
+        private void Burned(ulong who, string events)
         {
             var s = S;
             if (s == null)
@@ -418,28 +418,33 @@ namespace DarkwoodMP.World.Story
                 return;
             }
 
-            GameEvents found = BurnEventsHere();
-            BurnStep step = EpilogueRules.Burned(BurnOf(found));
+            GameEvents found = BurnEventsHere(events);
+            BurnStep step = EpilogueRules.Burned(BurnOf(found, events));
             if (step == BurnStep.Ignored)
             {
                 return;
             }
 
-            _burnShared = true;
+            _burnsShared.Add(events);
             if (s.IsHost)
             {
                 var w = s.Begin(MsgType.EpilogueStep);
-                EpilogueStepMessage.WriteBurnBy(w, who);
+                EpilogueStepMessage.WriteBurnBy(w, events, who);
                 s.Broadcast(w, Channel.Control, reliable: true, except: who);
             }
 
-            Plugin.Notice(
-                $"{s.NameOf(who)} set the Being on fire. The forest burns.");
+            if (events == BurnEvents)
+            {
+                Plugin.Notice(
+                    $"{s.NameOf(who)} set the Being on fire. The forest "
+                        + "burns.");
+            }
+
             if (step == BurnStep.Missing)
             {
                 Plugin.Log.LogWarning(
-                    "[epilogue] the Being burns in another game, but our part "
-                        + "has no such events");
+                    "[epilogue] the Being burns in another game, but our "
+                        + $"part has no {events}");
                 return;
             }
 
@@ -449,8 +454,8 @@ namespace DarkwoodMP.World.Story
             }
 
             Plugin.Log.LogInfo(
-                $"[epilogue] {s.NameOf(who)} set the Being on fire: running "
-                    + $"{BurnEvents} here too");
+                $"[epilogue] the Being burned in {s.NameOf(who)}'s game: "
+                    + $"running {events} here too");
             _coop.Guards.Replaying = true;
             try
             {
@@ -459,7 +464,7 @@ namespace DarkwoodMP.World.Story
             catch (Exception e)
             {
                 Plugin.Log.LogWarning(
-                    $"[epilogue] couldn't run {BurnEvents}: {e.Message}");
+                    $"[epilogue] couldn't run {events}: {e.Message}");
             }
             finally
             {
@@ -468,14 +473,14 @@ namespace DarkwoodMP.World.Story
         }
 
         /// <summary>
-        /// The crater's events in our part (null: none).
+        /// The crater's events of this name in our part (null: none).
         /// </summary>
-        private GameEvents BurnEventsHere()
+        private static GameEvents BurnEventsHere(string events)
         {
             foreach (var ge in UnityEngine.Object
                 .FindObjectsOfType<GameEvents>(true))
             {
-                if (ge != null && ge.name == BurnEvents)
+                if (ge != null && ge.name == events)
                 {
                     return ge;
                 }
@@ -487,12 +492,13 @@ namespace DarkwoodMP.World.Story
         /// <summary>
         /// The only code reading the crater's GameEvents for the fire rule.
         /// </summary>
-        private BurnFacts BurnOf(GameEvents found)
+        private BurnFacts BurnOf(GameEvents found, string events)
         {
             bool has = found != null;
             return new BurnFacts
             {
-                Shared = _burnShared,
+                Shared = events != null && _burnsShared.Contains(events),
+                Name = events,
                 Found = has,
                 Fired = has && found.fired,
                 Multiple = has && found.multipleFire,

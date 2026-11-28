@@ -83,7 +83,11 @@ namespace DarkwoodMP.World.Story
         /// until the credits.
         /// </summary>
         public bool Playing { get; private set; }
-        private bool _ownPan, _toMenu, _panGo, _ownDeath, _burnShared;
+        private bool _ownPan, _toMenu, _panGo, _ownDeath;
+
+        // The Being's burnings that ran in every game (by their events'
+        // names: EpilogueRules.BurnEvents, then LastBurnEvents).
+        private readonly HashSet<string> _burnsShared = new HashSet<string>();
         /// <summary>
         /// The outcomes screen came on (the credits follow): joiners are
         /// refused from then on.
@@ -138,7 +142,8 @@ namespace DarkwoodMP.World.Story
 
         private void Reset()
         {
-            _ownPan = _panGo = _ownDeath = _burnShared = _atEnd = false;
+            _ownPan = _panGo = _ownDeath = _atEnd = false;
+            _burnsShared.Clear();
             _crawled.Reset();
             _hostBurned = HostBurned.Unheard;
             _coop.Spectator.EndWatch();
@@ -390,11 +395,11 @@ namespace DarkwoodMP.World.Story
                         Plugin.Log.LogInfo(
                             $"[epilogue] {s.NameOf(from)} set the Being on "
                                 + "fire");
-                        Burned(from);
+                        Burned(from, note.Value);
                         return;
                     }
 
-                    Burned(EpilogueStepMessage.ReadWho(r));
+                    Burned(EpilogueStepMessage.ReadWho(r), note.Value);
                     return;
                 case StepHandling.Crawled:
                     Plugin.Log.LogInfo(
@@ -427,7 +432,12 @@ namespace DarkwoodMP.World.Story
 
         // ---- for the tests ----
 
-        public bool BurnShared => _burnShared;
+        public bool BurnShared => _burnsShared.Contains(BurnEvents);
+
+        /// <summary>The Being's own death (its second burning) ran in
+        /// every game.</summary>
+        public bool LastBurnShared =>
+            _burnsShared.Contains(EpilogueRules.LastBurnEvents);
 
         public bool PanReleased => _panGo;
         public bool OwnDeath => _ownDeath;

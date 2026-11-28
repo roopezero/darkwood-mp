@@ -534,10 +534,12 @@ namespace DarkwoodMP.Net
         /// joiner's outcomes screen uses.
         /// client -> host, 3 our player crawled to their death in the burning
         /// forest (value empty).
-        /// 4 a player set the Being on fire in the crater (value: the
-        /// GameEvents, Istota_lv1_events), which chooses the burned-forest
-        /// ending: client -> host as is; host -> client followed by u64 the
-        /// player who did it. The other games run the same events.
+        /// 4 the Being burned in one game (value: the GameEvents that ran,
+        /// Istota_lv1_events, its shield's death, which chooses the
+        /// burned-forest ending, or Istota_lv2_events, its own death, which
+        /// starts the fire): client -> host as is; host -> client followed
+        /// by u64 the player who did it. The other games run the same
+        /// events.
         /// client -> host, 5 the layout of our part, please (value: its
         /// preset name).
         /// host -> client, 6 the host's layout of a part (value: its preset

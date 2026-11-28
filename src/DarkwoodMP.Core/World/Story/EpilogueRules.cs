@@ -10,8 +10,22 @@ namespace DarkwoodMP.World.Story
         /// The world event of the pan over the burning forest.
         public const string PanEvent = "epilogue_cameraPanOverBurningForest";
 
-        /// The crater's events that set the Being on fire.
+        /// The crater's events that set the Being on fire: its shield's
+        /// death (Istota_lv1's onDeath). They choose the burned forest.
         public const string BurnEvents = "Istota_lv1_events";
+
+        /// The crater's events of the Being's own death (Istota_lv2's
+        /// onDeath), after its shield's: they start the fire around it and
+        /// in the forest (event_fire_START_FIRE), wake the sleepers and open
+        /// the way out.
+        public const string LastBurnEvents = "Istota_lv2_events";
+
+        /// Whether these are one of the Being's two burnings (BurnEvents,
+        /// LastBurnEvents), which run in every game.
+        public static bool IsBurnEvents(string name)
+        {
+            return name == BurnEvents || name == LastBurnEvents;
+        }
 
         /// The start of every epilogue dream's preset name.
         public const string DreamPrefix = "epilog_";
@@ -350,24 +364,26 @@ namespace DarkwoodMP.World.Story
             return StepHandling.Ignore;
         }
 
-        /// Whether our player's fire is shared with the others
-        /// (EpilogueSync.EventsFired): once, the crater's events, not a
-        /// replay.
+        /// Whether a burning of the Being in our game is shared with the
+        /// others (EpilogueSync.EventsFired): each of its two (IsBurnEvents)
+        /// once, not a replay. Whoever's hit killed it, the game it died in
+        /// runs the events and sends them.
         public static bool SharesBurn(in BurnShareFacts facts)
         {
             return facts.Playing
                 && !facts.Shared
-                && facts.Name == BurnEvents
+                && IsBurnEvents(facts.Name)
                 && !facts.Replaying
                 && facts.InSession;
         }
 
         /// What another player's fire does here (EpilogueSync.Burned).
         /// Anything but Ignored marks it shared, relays it from the host
-        /// and shows the notice first.
+        /// and shows the notice first. Events that aren't one of the
+        /// Being's burnings are ignored.
         public static BurnStep Burned(in BurnFacts facts)
         {
-            if (facts.Shared)
+            if (facts.Shared || !IsBurnEvents(facts.Name))
             {
                 return BurnStep.Ignored;
             }
