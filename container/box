@@ -141,6 +141,8 @@ fi
 
 args=(
   run --rm --init
+  --memory 5g
+  --memory-swap 5g
   --userns=keep-id
   --security-opt label=disable
   --hostname darkwood-box
