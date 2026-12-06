@@ -204,7 +204,31 @@ namespace DarkwoodMP.World.Scripted
                 Given = coop.Owed.Given(from, t),
                 Unmet = UnmetOf(t),
                 Name = et.name,
-                Reach = coop.Authority.ReachOf(et.transform.position, et.name),
+                Reach = ReachOf(coop, t, et),
+            };
+        }
+
+        /// <summary>
+        /// The requester's reach to a trigger: to its spot, or for an area
+        /// trigger to anywhere in its collider's bounds (the epilogue
+        /// street's loop triggers are 30000 wide, their spot in the middle:
+        /// a joiner walking in at one end was refused as 8000 away).
+        /// </summary>
+        private static ReachFacts ReachOf(
+            CoopSession coop, global::EventTrigger t, EventTriggers et)
+        {
+            var reach = coop.Authority.ReachOf(et.transform.position, et.name);
+            var c = et.GetComponent<Collider>();
+            if (t.type != global::EventTrigger.Type.area || c == null)
+            {
+                return reach;
+            }
+
+            Bounds b = c.bounds;
+            return reach with
+            {
+                Target = new Vec2(b.center.x, b.center.z),
+                Spread = new Vec2(b.extents.x, b.extents.z),
             };
         }
 

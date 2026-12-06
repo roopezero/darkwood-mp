@@ -42,6 +42,9 @@ is the same with the host playing on alone to the flat before the client joins, 
 (the client's own frozen, the host's shown by net id), that one killed by either player dies in both, and that the
 Being's two burnings and the fire they start run in both games; `EPICRATER_BY=client` has the client do the killing
 and burning instead of the host.
+`map:epistreet` walks the first part's looping street: each player in turn walks into the triggers that move its two
+blocks of buildings, and both games' blocks are checked after every walk (a move is shared whoever walks, and a block
+another player stands on isn't moved).
 `map:prologue` doesn't play the test world either: its module says `HOST_WORLD = "new"`, so the host
 starts a new game on a fresh copy of your saves (the prologue not skipped, hosting once the intro film is over) and
 the client joins it in the forest; `FINAL_AROUND_HOST = True` takes the final dumps around the host at the hideout.

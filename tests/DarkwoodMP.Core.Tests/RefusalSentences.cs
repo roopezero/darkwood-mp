@@ -633,6 +633,7 @@ namespace DarkwoodMP.Tests
                     null,
                     "wait until the dream is over"
                 },
+                { Refusal.PlayerOnBlock, "P2", "a player stands on P2" },
             };
     }
 }

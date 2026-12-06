@@ -2,6 +2,11 @@
 
 Newest first. "Protocol N" is the network version: players can only play together when their mod versions have the same protocol. Each entry says how the change was tested; unless it says real players tried it, it was tested with scripted players and the two-game map test only.
 
+## Unreleased
+
+- **The epilogue's looping street works for a joiner and for two players apart.** A joiner's own walk never moved the street (the host thought it was too far from the street's triggers), and the host walking on could move the block of buildings the joiner stood in away from under them. Now a joiner's steps move the street in every game like the host's, and a move that would take the street from under another player waits until they come along. Tested with the new two-game map battery `map:epistreet` (each player walking first in turn, the blocks checked in both games after every walk; it failed 4 steps before the fix) and `map:epilogue`.
+- Direct hosting: the thread that answers the server browser's info queries now ends quietly when the server stops while it waits; it could throw instead (seen as a rare crash of the unit tests).
+
 ## 0.29.1
 
 *Protocol 31: doesn't play with 0.29.0. Everyone must update.*

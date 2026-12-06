@@ -382,6 +382,13 @@ namespace DarkwoodMP.Net
                 {
                     return;
                 }
+                catch (NullReferenceException)
+                {
+                    // closed under us: .NET's UdpClient.Receive reads its
+                    // socket after Close has cleared it (crashed the unit
+                    // tests' host now and then)
+                    return;
+                }
                 catch (SocketException)
                 {
                     if (gen != _generation)
