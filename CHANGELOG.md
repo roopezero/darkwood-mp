@@ -2,6 +2,19 @@
 
 Newest first. "Protocol N" is the network version: players can only play together when their mod versions have the same protocol. Each entry says how the change was tested; unless it says real players tried it, it was tested with scripted players and the two-game map test only.
 
+## 0.29.1
+
+*Protocol 31: doesn't play with 0.29.0. Everyone must update.*
+
+- **The epilogue's crater is shared again.** In the parts after the flat, each game ran its own crawling enemies and the place never caught fire for the joiner. The host now runs the enemies there, as in the world, and the Being's death sets the forest burning in every game.
+- **The epilogue's flat works for whoever goes second.** 0.29.0 stopped sharing breaks, doors and drags in the later parts, and shared the wardrobe's "already shown" mark, so after one player used it the other's wardrobe did nothing: no clothes change, the kitchen wall stayed up, the doors stayed shut and the floorboards wouldn't break for the host. Breaks, doors and drags are shared there again, whoever sets off a flat event gets all of it, and the others get its world changes (the wall, the doors).
+- **No black screen when the other player moves everyone on during a dialogue.** A dialogue turns the game's camera off; when the part changed under it, the window stayed with the camera off and the character gone. Your game now closes your dialogue (and an open map or journal) before following the others, and checks the camera is on and the screen faded in once the next part loads. This covers every shared dream ended this way.
+- **Start at: Epilogue goes straight in.** A game started at the epilogue now enters it by itself a few seconds after the world loads (the *Start the epilogue* button is gone), and continuing that save goes back into it.
+- **Join while the epilogue plays.** Friends can join during the epilogue and land in the part the host is in; while the host is moving between parts they're told to wait a moment. They're refused only once the host's outcomes screen is up.
+- **Name tags show in the epilogue.**
+
+How it was tested: the build, the core's unit tests (7,736) and the formatting rules' tests, the release's scripted-peer tests (`capture`, `handshake`, `host-combat`, `client-enemies`, `client-chars`) and the story ones (`host-end`, `client-epilogue`, `client-end`, `host-chapter`, `client-chapter`), and two-game map batteries on Linux, all passing with no exceptions: `map:epilogue`, `map:epilogue_start`, new `map:epilogue_late` (the host alone to the flat, then a joiner landing there and the two finishing to the credits), `map:epiapt` and `map:epiapt2` (the flat in both orders; before the fix whoever went second failed the wall, the wardrobe, the clothes, petting and the floorboards), new `map:epidialog` (the host in the flat's wardrobe dialogue when the joiner moves on, and the joiner in a dialogue in the crater when the host moves on; failed both ways before the fix), new `map:epicrater` (the crater's enemies and fire, in both orders), `map:basement`, `map:dreams`, `map:dive`, `map:chapter`, `map:ui` and `map:story`. The steps place the player and fire events rather than walking and talking with real input; the bed was moved directly rather than with the game's drag.
+
 ## 0.29.0
 
 *Protocol 30: doesn't play with 0.28.x. Everyone must update.*
