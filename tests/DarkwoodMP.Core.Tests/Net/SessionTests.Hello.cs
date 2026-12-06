@@ -325,7 +325,37 @@ namespace DarkwoodMP.Tests.Net
             }
 
             [Fact]
-            public void Joins_anew_a_player_who_says_hello_again()
+            public void Joins_anew_a_steam_player_who_says_hello_again()
+            {
+                var game = new LoopbackGame();
+                var host = game.Host();
+                game.Backend(host).IdsOutliveConnections = true;
+                var raw = Admitted(game, "Raw");
+                var left = new List<string>();
+                host.OnPlayerLeft += left.Add;
+
+                raw.Send(Valid.Bytes());
+                game.Run();
+
+                left.ShouldBe(new[] { "Raw" });
+            }
+
+            [Fact]
+            public void Keeps_a_steam_player_who_says_hello_again()
+            {
+                var game = new LoopbackGame();
+                var host = game.Host();
+                game.Backend(host).IdsOutliveConnections = true;
+                var raw = Admitted(game, "Raw");
+
+                raw.Send(Valid.Bytes());
+                game.Run();
+
+                host.Peers.ShouldBe(new[] { raw.Backend.Id });
+            }
+
+            [Fact]
+            public void Ignores_hello_again_on_the_same_connection()
             {
                 var game = new LoopbackGame();
                 var host = game.Host();
@@ -336,7 +366,20 @@ namespace DarkwoodMP.Tests.Net
                 raw.Send(Valid.Bytes());
                 game.Run();
 
-                left.ShouldBe(new[] { "Raw" });
+                left.ShouldBeEmpty();
+            }
+
+            [Fact]
+            public void Answers_nothing_to_hello_again_on_the_same_connection()
+            {
+                var game = new LoopbackGame();
+                game.Host();
+                var raw = Admitted(game, "Raw");
+
+                raw.Send(Valid.Bytes());
+                game.Run();
+
+                raw.Got.ShouldBeEmpty();
             }
 
             [Fact]
@@ -350,6 +393,75 @@ namespace DarkwoodMP.Tests.Net
                 game.Run();
 
                 host.Peers.ShouldBe(new[] { raw.Backend.Id });
+            }
+
+            [Fact]
+            public void Refuses_a_world_hash_under_32_bytes()
+            {
+                var game = new LoopbackGame();
+                game.Host();
+                var raw = Connected(game);
+
+                raw.Send((Valid with { WorldHash = new byte[31] }).Bytes());
+                game.Run();
+
+                RefusalOf(raw).ShouldBe(
+                    "This isn't a DarkwoodMP client, or it's a very "
+                        + "different version.");
+            }
+
+            [Fact]
+            public void Counts_players_still_joining_as_taken()
+            {
+                var game = new LoopbackGame();
+                var host = game.Host("", 2);
+                host.BeforeWelcome = (id, hash) => false;
+                Admitted(game, "Ann");
+                var bea = Connected(game);
+
+                bea.Send((Valid with
+                {
+                    Name = "Bea",
+                    Key = LoopbackGame.KeyOf("Bea"),
+                }).Bytes());
+
+                game.Run();
+
+                RefusalOf(bea).ShouldBe("The server is full.");
+            }
+
+            [Fact]
+            public void Lets_a_joiner_say_hello_again_on_a_full_server()
+            {
+                var game = new LoopbackGame();
+                var host = game.Host("", 2);
+                host.BeforeWelcome = (id, hash) => false;
+                var ann = Admitted(game, "Ann");
+
+                ann.Send((Valid with
+                {
+                    Name = "Ann",
+                    Key = LoopbackGame.KeyOf("Ann"),
+                }).Bytes());
+
+                game.Run();
+
+                RefusalOf(ann).ShouldBeNull();
+            }
+
+            [Fact]
+            public void Lets_a_joiner_back_in_on_a_new_connection()
+            {
+                var game = new LoopbackGame();
+                var host = game.Host("", 2);
+                host.BeforeWelcome = (id, hash) => false;
+                Admitted(game, "Raw");
+                var again = Connected(game);
+
+                again.Send(Valid.Bytes());
+                game.Run();
+
+                RefusalOf(again).ShouldBeNull();
             }
         }
     }

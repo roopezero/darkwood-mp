@@ -144,6 +144,9 @@ namespace DarkwoodMP.Net
         // host (-1: nothing outstanding).
         private float _helloAt = -1f;
         private const float HelloRetry = 5f;
+        // Host: why a Hello that can't be read is refused.
+        private const string NotAClient =
+            "This isn't a DarkwoodMP client, or it's a very different version.";
         // Client: when the host last sent anything while we're joining. Every
         // stage of joining hears from the host at least every few seconds
         // (JoinWait, SaveOffer, SaveData, Welcome), so this long without a word
@@ -153,6 +156,10 @@ namespace DarkwoodMP.Net
         // Host: those whose Hello passed the checks but who aren't in yet, by
         // id: announced once (JoinNotice).
         private readonly Dictionary<ulong, string> _joining =
+            new Dictionary<ulong, string>();
+        // Host: the player keys of those joining, by id, to find a joiner's
+        // old connection (Keys has only those let in).
+        private readonly Dictionary<ulong, string> _joiningKeys =
             new Dictionary<ulong, string>();
 
         private float Now => _clock.RealTime;
@@ -520,9 +527,20 @@ namespace DarkwoodMP.Net
 
             // Hello from someone already playing: over Steam a peer's id stays
             // the same when it leaves and joins again (Rejoin), and its new
-            // Hello can come before the lobby says it left. Treat it as a new
-            // join.
-            if (Peers.Contains(from))
+            // Hello can come before the lobby says it left, so it's a new
+            // join. Where each connection has its own id it's a repeat on
+            // the same one, and the player stays as they are.
+            HelloStep step = HelloRules.Step(
+                Peers.Contains(from), Backend.IdsOutliveConnections);
+            if (step == HelloStep.Ignore)
+            {
+                _log.LogInfo(
+                    $"{NameOf(from)} (#{from}) sent Hello again while "
+                        + "playing: ignored");
+                return;
+            }
+
+            if (step == HelloStep.JoinAnew)
             {
                 _log.LogInfo(
                     $"{NameOf(from)} sent Hello again: joining them anew");
@@ -540,14 +558,18 @@ namespace DarkwoodMP.Net
                 password = r.ReadStr();
                 modVersion = r.ReadStr();
                 name = Sanitize(r.ReadStr());
-                worldHash = r.R.ReadBytes(32);
+                worldHash = r.R.ReadBytes(HelloRules.WorldHashSize);
             }
             catch (Exception)
             {
-                Refuse(
-                    from,
-                    "This isn't a DarkwoodMP client, or it's a very different "
-                        + "version.");
+                Refuse(from, NotAClient);
+                return;
+            }
+
+            // ReadBytes gives fewer bytes at the end instead of throwing
+            if (worldHash.Length != HelloRules.WorldHashSize)
+            {
+                Refuse(from, NotAClient);
                 return;
             }
 
@@ -591,27 +613,36 @@ namespace DarkwoodMP.Net
 
             // The same player on a new connection: their old one broke without
             // closing (Wi-Fi dropped, a crash). The new one wins, so they don't
-            // wait for the old one to time out.
-            ulong old = 0;
-            foreach (var kv in Keys)
+            // wait for the old one to time out. Its place is free again.
+            ulong old = OtherWithKey(Keys, key, from);
+            string oldName = NameOf(old);
+            if (old == 0)
             {
-                if (kv.Value == key && kv.Key != from)
+                old = OtherWithKey(_joiningKeys, key, from);
+                if (old != 0)
                 {
-                    old = kv.Key;
-                    break;
+                    oldName = _joining[old];
                 }
             }
 
             if (old != 0)
             {
                 _log.LogInfo(
-                    $"{NameOf(old)} (#{old}) joined again as #{from}: dropping "
+                    $"{oldName} (#{old}) joined again as #{from}: dropping "
                         + "the old connection");
                 Backend.Kick(old);
                 OnPeerLost(old);
             }
 
-            if (PlayerCount >= Backend.MaxPlayers)
+            var seats = new SeatFacts
+            {
+                Playing = PlayerCount,
+                Joining = _joining.Count,
+                AlreadyJoining = _joining.ContainsKey(from),
+                Most = Backend.MaxPlayers,
+            };
+
+            if (HelloRules.IsFull(seats))
             {
                 Refuse(from, "The server is full.");
                 return;
@@ -619,6 +650,7 @@ namespace DarkwoodMP.Net
 
             // Tell everyone at once that someone is on the way in: getting the
             // world to them can take a while.
+            _joiningKeys[from] = key;
             if (!_joining.ContainsKey(from))
             {
                 _joining[from] = name;
@@ -638,6 +670,7 @@ namespace DarkwoodMP.Net
             }
 
             _joining.Remove(from);
+            _joiningKeys.Remove(from);
 
             var w = Begin(MsgType.Welcome);
             w.W.Write(from); // your id
@@ -671,6 +704,21 @@ namespace DarkwoodMP.Net
             {
                 connected(from);
             }
+        }
+
+        /// The peer other than this one with this player key (0: none).
+        private static ulong OtherWithKey(
+            Dictionary<ulong, string> keys, string key, ulong from)
+        {
+            foreach (var kv in keys)
+            {
+                if (kv.Value == key && kv.Key != from)
+                {
+                    return kv.Key;
+                }
+            }
+
+            return 0;
         }
 
         public void Refuse(ulong peer, string reason)
@@ -790,6 +838,7 @@ namespace DarkwoodMP.Net
             }
 
             _joining.Remove(who);
+            _joiningKeys.Remove(who);
             Names.Remove(who);
             Keys.Remove(who);
             Action<ulong> disconnected = OnPeerDisconnected;
@@ -809,6 +858,7 @@ namespace DarkwoodMP.Net
             _heardHostAt = -1f;
             _late.Clear();
             _joining.Clear();
+            _joiningKeys.Clear();
             Action handler = OnSessionEnded;
             if (handler != null)
             {

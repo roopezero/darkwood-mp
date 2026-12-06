@@ -48,6 +48,10 @@ namespace DarkwoodMP.Tests.Net
         public int MaxPlayers { get; private set; } = Protocol.MaxPlayers;
         public bool HostLost { get; private set; }
 
+        /// Each Join gets a new id, as over TCP; a test sets it to act as
+        /// Steam, whose ids are the players'.
+        public bool IdsOutliveConnections { get; set; }
+
         /// The id the host knows this backend by (the host: 1).
         public ulong Id { get; private set; }
 

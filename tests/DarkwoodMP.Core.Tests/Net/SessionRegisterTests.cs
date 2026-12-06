@@ -199,6 +199,8 @@ namespace DarkwoodMP.Tests.Net
 
             public int MaxPlayers => 5;
 
+            public bool IdsOutliveConnections => false;
+
             public bool HostLost => false;
 
             public int Sent { get; private set; }

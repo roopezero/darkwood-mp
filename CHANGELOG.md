@@ -2,6 +2,10 @@
 
 Newest first. "Protocol N" is the network version: players can only play together when their mod versions have the same protocol. Each entry says how the change was tested; unless it says real players tried it, it was tested with scripted players and the two-game map test only.
 
+## Unreleased
+
+- **Handshake fixes.** A Hello with a world hash shorter than 32 bytes is refused as unreadable. A Direct address with an empty host (":27720"), a space inside it or a signed or spaced port is refused, and `[IPv6]` and `[IPv6]:port` work. "The server is full" now counts players still getting the world, so several joining at once can't overfill it; a joiner saying Hello again isn't counted twice, and one reconnecting on a new connection replaces its old one. Over Direct, a second Hello from a player already in is ignored instead of telling everyone they left and joined again (over Steam, where a rejoining player keeps their id, it's still a new join). How it was tested: new unit tests (`HelloRulesTests`, `SessionTests+Hello`, `TcpBackendTests`), the core's unit tests, and the scripted-peer tests `handshake` and `capture`.
+
 ## 0.29.1
 
 *Protocol 31: doesn't play with 0.29.0. Everyone must update.*

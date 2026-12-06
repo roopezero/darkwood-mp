@@ -18,6 +18,7 @@ namespace DarkwoodMP.Tests.Net
             public string Password { get; init; } = "";
             public string ModVersion { get; init; } = "0.1.0";
             public string Name { get; init; } = "Raw";
+            public byte[] WorldHash { get; init; } = new byte[32];
 
             public byte[] Bytes()
             {
@@ -29,7 +30,7 @@ namespace DarkwoodMP.Tests.Net
                 w.WriteStr(Password);
                 w.WriteStr(ModVersion);
                 w.WriteStr(Name);
-                w.WriteBytes(new byte[32]);
+                w.WriteBytes(WorldHash);
                 return RawPeer.Bytes(w);
             }
         }

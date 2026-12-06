@@ -29,6 +29,12 @@ namespace DarkwoodMP.Net
         /// <summary>Host: most players at once, the host included.</summary>
         int MaxPlayers { get; }
         /// <summary>
+        /// Host: a peer that leaves and connects again keeps its id (Steam:
+        /// the player's own), so a Hello from a peer already in can come
+        /// on a new connection. False where every connection gets a new id.
+        /// </summary>
+        bool IdsOutliveConnections { get; }
+        /// <summary>
         /// Client: the last session ended because the host went away (its
         /// connection or lobby), not because we left.
         /// </summary>

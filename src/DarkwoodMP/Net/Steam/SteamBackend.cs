@@ -26,6 +26,8 @@ namespace DarkwoodMP.Net
         public string HostPassword => "";
         public string JoinPassword => "";
         public int MaxPlayers => Protocol.MaxPlayers;
+        // A peer's id is the player's Steam id, on every connection.
+        public bool IdsOutliveConnections => true;
 
         public void Host() => _lobby.Host();
 

@@ -1,7 +1,9 @@
 using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
+using System.Linq;
 using System.Net;
 using System.Net.NetworkInformation;
 using System.Net.Sockets;
@@ -56,6 +58,8 @@ namespace DarkwoodMP.Net
         public string HostPassword { get; private set; } = "";
         public string JoinPassword { get; private set; } = "";
         public int MaxPlayers { get; private set; } = Protocol.MaxPlayers;
+        // Each connection gets the next id.
+        public bool IdsOutliveConnections => false;
         /// <summary>
         /// Tests only (--dwmp-max-players N): more players than
         /// Protocol.MaxPlayers, for the five-game map4.
@@ -501,6 +505,12 @@ namespace DarkwoodMP.Net
             });
         }
 
+        /// <summary>
+        /// Read "host", "host:port", a bare IPv6 address ("::1") or one in
+        /// brackets ("[::1]", "[::1]:port"). Spaces around it are fine; a
+        /// blank host, a space inside it or a port that isn't 1 to 65535 in
+        /// plain digits isn't.
+        /// </summary>
         public static bool TryParseAddress(
             string s, out string host, out int port)
         {
@@ -512,34 +522,77 @@ namespace DarkwoodMP.Net
             }
 
             s = s.Trim();
-            int colon = s.LastIndexOf(':');
-            if (colon > 0 && s.IndexOf(':') == colon)
+            string portText = null;
+            if (s.StartsWith("[", StringComparison.Ordinal))
             {
-                if (!int.TryParse(s.Substring(colon + 1), out port)
-                    || port <= 0 || port > 65535)
+                int close = s.IndexOf(']');
+                if (close < 0)
                 {
                     return false;
                 }
 
-                s = s.Substring(0, colon);
+                string rest = s.Substring(close + 1);
+                s = s.Substring(1, close - 1);
+                if (rest.Length > 0)
+                {
+                    if (rest[0] != ':')
+                    {
+                        return false;
+                    }
+
+                    portText = rest.Substring(1);
+                }
+            }
+            else
+            {
+                // more than one colon: a bare IPv6 address, no port
+                int colon = s.LastIndexOf(':');
+                if (colon >= 0 && s.IndexOf(':') == colon)
+                {
+                    portText = s.Substring(colon + 1);
+                    s = s.Substring(0, colon);
+                }
+            }
+
+            if (portText != null && !TryParsePort(portText, out port))
+            {
+                return false;
+            }
+
+            if (s.Length == 0 || s.Any(char.IsWhiteSpace))
+            {
+                return false;
             }
 
             host = s;
-            return host.Length > 0;
+            return true;
+        }
+
+        private static bool TryParsePort(string text, out int port)
+        {
+            bool digits = int.TryParse(
+                text, NumberStyles.None, CultureInfo.InvariantCulture,
+                out port);
+            return digits && port > 0 && port <= 65535;
         }
 
         /// <summary>
         /// "host:port", with the default port filled in, as the browser's lists
-        /// keep addresses.
+        /// keep addresses; an IPv6 host goes in brackets.
         /// </summary>
         public static string Normalize(string address)
         {
-            if (TryParseAddress(address, out var h, out var p))
+            if (!TryParseAddress(address, out var h, out var p))
             {
-                return $"{h}:{p}";
+                return null;
             }
 
-            return null;
+            if (h.IndexOf(':') >= 0)
+            {
+                return $"[{h}]:{p}";
+            }
+
+            return $"{h}:{p}";
         }
 
         // ---- reading and writing -------------------------------------------

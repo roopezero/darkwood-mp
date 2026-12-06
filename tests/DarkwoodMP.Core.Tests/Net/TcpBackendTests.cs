@@ -426,6 +426,49 @@ namespace DarkwoodMP.Tests.Net
 
                 ok.ShouldBeFalse();
             }
+
+            [Theory]
+            [InlineData(":27720")]
+            [InlineData("host:")]
+            [InlineData("[]")]
+            [InlineData("[]:27720")]
+            [InlineData("[::1")]
+            [InlineData("[::1]x")]
+            [InlineData("my host")]
+            [InlineData("host: 27720")]
+            [InlineData("host:+27720")]
+            [InlineData("host:0")]
+            [InlineData("   ")]
+            public void Refuses_an_odd_address(string address)
+            {
+                bool ok = TcpBackend.TryParseAddress(address, out _, out _);
+
+                ok.ShouldBeFalse();
+            }
+
+            [Theory]
+            [InlineData("192.168.1.20", "192.168.1.20", 27720)]
+            [InlineData("192.168.1.20:4000", "192.168.1.20", 4000)]
+            [InlineData("example.com", "example.com", 27720)]
+            [InlineData(" example.com:4000 ", "example.com", 4000)]
+            [InlineData("::1", "::1", 27720)]
+            [InlineData("[::1]", "::1", 27720)]
+            [InlineData("[fe80::1]:4000", "fe80::1", 4000)]
+            public void Reads_host_and_port(
+                string address, string host, int port)
+            {
+                TcpBackend.TryParseAddress(address, out var h, out var p);
+
+                (h, p).ShouldBe((host, port));
+            }
+
+            [Fact]
+            public void Gives_no_host_for_a_refused_address()
+            {
+                TcpBackend.TryParseAddress(":27720", out var host, out _);
+
+                host.ShouldBeNull();
+            }
         }
 
         public class Normalize
@@ -435,6 +478,18 @@ namespace DarkwoodMP.Tests.Net
             {
                 TcpBackend.Normalize(" example.com ")
                     .ShouldBe("example.com:27720");
+            }
+
+            [Fact]
+            public void Puts_an_ipv6_host_in_brackets()
+            {
+                TcpBackend.Normalize("::1").ShouldBe("[::1]:27720");
+            }
+
+            [Fact]
+            public void Gives_null_for_an_empty_host()
+            {
+                TcpBackend.Normalize(":27720").ShouldBeNull();
             }
         }
     }
