@@ -108,4 +108,31 @@ namespace DarkwoodMP.World.Dreaming
             }
         }
     }
+
+    /// <summary>
+    /// A world starts loading (a new game, or a save through
+    /// UI.initLoadGame): no dream transition is playing, so the game's
+    /// Core.EnteringDream goes off. It is a static, set by
+    /// DreamTransition.transition and cleared only when the transition
+    /// fades out or a dream ends, so a transition cut short (the epilogue
+    /// going on to the credits) left it on into the next world: there the
+    /// player's inputs were cleared every frame (Player.Update) and the host
+    /// took itself to be entering a dream, so it never followed a joiner
+    /// into the village cellar's (seen in map:cellar after map:epibed2).
+    /// Played alone too.
+    /// </summary>
+    [HarmonyPatch(typeof(UI), nameof(UI.initNewGame))]
+    static class UIInitNewGame
+    {
+        static void Prefix()
+        {
+            if (Core.EnteringDream)
+            {
+                Plugin.Log.LogInfo(
+                    "[dream] a dream transition was left on from before: "
+                        + "off for the new world");
+                Core.EnteringDream = false;
+            }
+        }
+    }
 }

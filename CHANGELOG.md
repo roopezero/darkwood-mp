@@ -2,6 +2,14 @@
 
 Newest first. "Protocol N" is the network version: players can only play together when their mod versions have the same protocol. Each entry says how the change was tested; unless it says real players tried it, it was tested with scripted players and the two-game map test only.
 
+## 0.29.3
+
+*Protocol 31: plays with 0.29.2 and 0.29.1.*
+
+- **After the epilogue, the next world plays normally without restarting the game.** The way from the epilogue to the credits left the game's "entering a dream" flag on, and it outlived the return to the main menu. While it is on, the game reads no input for the player (so in the next world loaded in the same session they couldn't move or act), and a host didn't follow a joiner into the village cellar's dream, so the joiner dreamt alone. This was the cause of 0.29.2's one failed `map:cellar` run, which came right after `map:epibed2` in the same game. Now the flag is turned off whenever a world starts loading.
+
+How it was tested: the build, the core's unit tests (7,784) and the formatting rules' tests, and two-game map batteries on Linux. `map:epibed2` followed by `map:cellar` in the same host game failed at the cellar's start without the fix (the host's log showed the flag still on, with no transition or dream running), and passed with it. The release's scripted-peer tests (`capture`, `handshake`, `host-combat`, `client-enemies`, `client-chars`) and `map:dreams` and `map:basement` pass too, with no exceptions.
+
 ## 0.29.2
 
 *Protocol 31: plays with 0.29.1.*

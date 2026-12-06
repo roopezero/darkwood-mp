@@ -119,7 +119,7 @@ namespace DarkwoodMP.World.Dreaming
             {
                 Plugin.Log.LogInfo(
                     $"[dream] {S.NameOf(from)} went into {name}: it stays "
-                        + "theirs (we can't follow now)");
+                        + $"theirs (we can't follow now: {StateOf(d)})");
                 return;
             }
 
@@ -145,6 +145,20 @@ namespace DarkwoodMP.World.Dreaming
             _ended = false;
             Plugin.Log.LogInfo(
                 $"[dream] the host shares our dream {name}: everyone's in it");
+        }
+
+        /// For the log: what of our game's dream state can keep us out.
+        private string StateOf(Dreams d)
+        {
+            string s = $"shared {Shared}, loading {Core.loadingGame}, "
+                + $"entering {Core.EnteringDream}";
+            if (d != null)
+            {
+                s += $", dreaming {d.dreaming}, prepared {d.dreamPrepared}, "
+                    + $"switching {d.switchingDream}";
+            }
+
+            return s;
         }
 
         private static string PresetOf(Dreams d)
