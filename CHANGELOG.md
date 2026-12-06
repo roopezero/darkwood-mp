@@ -2,6 +2,10 @@
 
 Newest first. "Protocol N" is the network version: players can only play together when their mod versions have the same protocol. Each entry says how the change was tested; unless it says real players tried it, it was tested with scripted players and the two-game map test only.
 
+## Unreleased
+
+- **The village cellar's dream: its barricade, its moving tunnel and its chomper's kill are tested together.** A new two-game map battery (`map:cellar`) has each player hit the barricade (the other game has the same health and the same villager and objects behind it), break it, walk into the tunnel's loop (the tunnel stands at the same spot in both games) and turn back (both games close it), and has the chomper kill the joiner and, in a second dream, the host: everyone's dream ends and both players are back, alive. It ran in both orders (the joiner first, then the host first) and passed with no change to the mod; `map:basement` and `map:dive` still pass. No protocol change.
+
 ## 0.29.1
 
 *Protocol 31: doesn't play with 0.29.0. Everyone must update.*

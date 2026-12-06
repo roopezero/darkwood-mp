@@ -34,6 +34,7 @@ namespace DarkwoodMP.World
             Add("basement-fired", Fired, timeout: 20f);
             Add("basement-end", End, timeout: 90f);
             Add("basement-out", Out, timeout: 90f);
+            RegisterCellar();
         }
 
         /// <summary>
