@@ -191,8 +191,15 @@ namespace DarkwoodMP.World.Scripted
                         return;
                     }
 
-                    authority.Refuse(answer.Verdict);
-                    if (answer.Verdict.Refused)
+                    var verdict = answer.Verdict;
+                    if (!verdict.Refused && t != null)
+                    {
+                        // the epilogue's street: not from under a player
+                        verdict = _coop.Epilogue.StreetMove(t.gameEvents);
+                    }
+
+                    authority.Refuse(verdict);
+                    if (verdict.Refused)
                     {
                         return;
                     }

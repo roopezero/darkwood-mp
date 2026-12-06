@@ -460,6 +460,8 @@ namespace DarkwoodMP
                     return "the world hasn't loaded yet";
                 case Refusal.WaitForDream:
                     return "wait until the dream is over";
+                case Refusal.PlayerOnBlock:
+                    return "a player stands on " + detail;
                 default:
                     return verdict.Reason.ToString();
             }

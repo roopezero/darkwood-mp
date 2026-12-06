@@ -700,5 +700,11 @@ namespace DarkwoodMP
 
         /// A dream plays or is on its way.
         WaitForDream,
+
+        // The epilogue's looping street (StreetRules).
+
+        /// Another player stands on the block the move would take away
+        /// (detail: the block's name).
+        PlayerOnBlock,
     }
 }

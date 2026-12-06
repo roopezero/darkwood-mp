@@ -25,10 +25,10 @@ namespace DarkwoodMP.World
                 return Verdict.Allow;
             }
 
-            float d = Vec2.Distance(reach.StandIn, reach.Target);
+            float d = Away(reach.StandIn, reach);
             if (d > reach.Reach && reach.Checked)
             {
-                d = Min(d, Vec2.Distance(reach.Accepted, reach.Target));
+                d = Min(d, Away(reach.Accepted, reach));
             }
 
             if (d <= reach.Reach)
@@ -53,7 +53,32 @@ namespace DarkwoodMP.World
                 return true;
             }
 
-            return Vec2.Distance(reach.StandIn, reach.Target) <= reach.Reach;
+            return Away(reach.StandIn, reach) <= reach.Reach;
+        }
+
+        /// How far a player at p is from the thing: from its spot, or from
+        /// the nearest edge of the area it spreads over (none inside it).
+        public static float Away(Vec2 p, in ReachFacts reach)
+        {
+            float dx = Outside(p.X - reach.Target.X, reach.Spread.X);
+            float dz = Outside(p.Z - reach.Target.Z, reach.Spread.Z);
+            return (float)System.Math.Sqrt(dx * dx + dz * dz);
+        }
+
+        /// How far an offset d goes past half a size spread (0 within it).
+        static float Outside(float d, float spread)
+        {
+            if (d < 0f)
+            {
+                d = -d;
+            }
+
+            if (d <= spread)
+            {
+                return 0f;
+            }
+
+            return d - spread;
         }
 
         /// As Mathf.Min: b unless a is smaller.

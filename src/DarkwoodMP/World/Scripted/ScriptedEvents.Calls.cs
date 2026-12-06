@@ -218,6 +218,11 @@ namespace DarkwoodMP.World.Scripted
             }
 
             Parts.Firing = null; // once
+            if (S.IsHost && StreetRefused(ge))
+            {
+                return false;
+            }
+
             // FiringShare.Game: events that ran once already, no sharing, or
             // a client's world trigger: not ours to send (HostsWorldTrigger
             // keeps these from starting here).
@@ -240,6 +245,24 @@ namespace DarkwoodMP.World.Scripted
                 AfterYes(ge, et, f.Index, client));
             // A joiner runs its part once the host says yes (Send).
             return FiringRules.RunsAtOnce(client, sent);
+        }
+
+        /// <summary>
+        /// Host: our player's trigger would move a block of the epilogue's
+        /// street from under another player (EpilogueSync.StreetMove): it
+        /// doesn't run, here or anywhere.
+        /// </summary>
+        private bool StreetRefused(GameEvents ge)
+        {
+            var verdict = _coop.Epilogue.StreetMove(ge);
+            if (verdict.Refused)
+            {
+                Plugin.Log.LogInfo(
+                    $"[epilogue] {ge.name} not run: "
+                        + Refusals.Text(verdict));
+            }
+
+            return verdict.Refused;
         }
 
         /// <summary>

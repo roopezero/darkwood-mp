@@ -111,6 +111,7 @@ namespace DarkwoodMP.World
             Add("epilogue-drop", Drop, timeout: 30f);
             RegisterCrater();
             RegisterBed();
+            RegisterStreet();
         }
 
         private static string Where()

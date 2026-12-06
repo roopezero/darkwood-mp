@@ -47,6 +47,10 @@ the client is naked and the host isn't, in both games and on both puppets; back 
 client lies down in the bed, the sleep's cutscene plays in both games, and the host's outcomes (never turned on by
 the test) end in the credits, with the client following to a working main menu. `map:epibed2` is the same with the
 host doing it.
+
+`map:epistreet` walks the first part's looping street: each player in turn walks into the triggers that move its two
+blocks of buildings, and both games' blocks are checked after every walk (a move is shared whoever walks, and a block
+another player stands on isn't moved).
 `map:prologue` doesn't play the test world either: its module says `HOST_WORLD = "new"`, so the host
 starts a new game on a fresh copy of your saves (the prologue not skipped, hosting once the intro film is over) and
 the client joins it in the forest; `FINAL_AROUND_HOST = True` takes the final dumps around the host at the hideout.

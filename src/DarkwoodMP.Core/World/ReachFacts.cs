@@ -22,6 +22,11 @@ namespace DarkwoodMP.World
         /// Where the thing is.
         public Vec2 Target { get; init; }
 
+        /// How far the thing reaches from Target along x and along z (half
+        /// an area trigger's size): a player inside it is at no distance.
+        /// Zero: the thing is a point.
+        public Vec2 Spread { get; init; }
+
         /// How far the player may be from it.
         public float Reach { get; init; }
 
