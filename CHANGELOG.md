@@ -2,6 +2,12 @@
 
 Newest first. "Protocol N" is the network version: players can only play together when their mod versions have the same protocol. Each entry says how the change was tested; unless it says real players tried it, it was tested with scripted players and the two-game map test only.
 
+## Unreleased
+
+- **Tested: the bed's sleep ending and the hole in the epilogue's flat with two players.** Either player lying down in the bed plays the sleep in every game, then the outcomes, the credits and the main menu. Going into the hole under the floorboards takes only that player's clothes; the other goes on to the crater dressed and sees them as they are. Nothing needed fixing.
+
+How it was tested: two new two-game map batteries, `map:epibed` (the client breaks both floorboards, goes into the hole, then lies down in the room after the crater) and `map:epibed2` (the host does it), checking both games each time; `map:epiapt` and `map:epiapt2` again after their floorboard steps took a board number; the core's unit tests. Scripted players only.
+
 ## 0.29.1
 
 *Protocol 31: doesn't play with 0.29.0. Everyone must update.*
