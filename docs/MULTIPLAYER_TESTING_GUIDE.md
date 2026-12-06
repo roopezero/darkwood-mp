@@ -42,6 +42,11 @@ is the same with the host playing on alone to the flat before the client joins, 
 (the client's own frozen, the host's shown by net id), that one killed by either player dies in both, and that the
 Being's two burnings and the fire they start run in both games; `EPICRATER_BY=client` has the client do the killing
 and burning instead of the host.
+`map:epibed` goes to the flat, where the client breaks both floorboards over the hole and goes in: in the crater
+the client is naked and the host isn't, in both games and on both puppets; back in the room after the crater the
+client lies down in the bed, the sleep's cutscene plays in both games, and the host's outcomes (never turned on by
+the test) end in the credits, with the client following to a working main menu. `map:epibed2` is the same with the
+host doing it.
 `map:prologue` doesn't play the test world either: its module says `HOST_WORLD = "new"`, so the host
 starts a new game on a fresh copy of your saves (the prologue not skipped, hosting once the intro film is over) and
 the client joins it in the forest; `FINAL_AROUND_HOST = True` takes the final dumps around the host at the hideout.

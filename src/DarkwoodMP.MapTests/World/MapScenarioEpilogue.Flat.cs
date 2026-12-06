@@ -252,10 +252,22 @@ namespace DarkwoodMP.World
             }
         }
 
-        /// The floorboard under the bed and its sensor (a disarmable Item).
-        private const string Board = "floor_epilog_16";
+        /// A floorboard and its sensor (a disarmable Item): the step's
+        /// argument is its number, 16 (under the bed) if none; 17 is the one
+        /// it switches on beside it.
+        private static string BoardOf(string[] a)
+        {
+            string number = "16";
+            if (a.Length > 0)
+            {
+                number = a[0];
+            }
 
-        private const string BoardSensor = Board + "_sensor_event";
+            return "floor_epilog_" + number;
+        }
+
+        private static string SensorOf(string board) =>
+            board + "_sensor_event";
 
         /// <summary>
         /// "epiapt-floor-ready" (either game): the floorboard under the bed
@@ -264,10 +276,11 @@ namespace DarkwoodMP.World
         /// </summary>
         private static IEnumerator AptFloorReady(string[] a, Result r)
         {
-            var sensor = Named<Transform>(BoardSensor);
+            string board = BoardOf(a);
+            var sensor = Named<Transform>(SensorOf(board));
             if (sensor == null)
             {
-                r.Fail($"no {BoardSensor}: {Where()}");
+                r.Fail($"no {SensorOf(board)}: {Where()}");
                 yield break;
             }
 
@@ -320,10 +333,11 @@ namespace DarkwoodMP.World
         /// </summary>
         private static IEnumerator AptFloor(string[] a, Result r)
         {
-            var sensor = Named<Transform>(BoardSensor);
+            string board = BoardOf(a);
+            var sensor = Named<Transform>(SensorOf(board));
             if (sensor == null || !sensor.gameObject.activeInHierarchy)
             {
-                r.Fail($"no {BoardSensor} to break (run epiapt-floor-ready)");
+                r.Fail($"no {SensorOf(board)} to break (epiapt-floor-ready)");
                 yield break;
             }
 
@@ -349,7 +363,7 @@ namespace DarkwoodMP.World
             Plugin.Instance.Host.TestAsPlayer = false;
             P.hidingInventory = false;
             yield return new WaitForSeconds(1f);
-            r.Info = $"{info}: {BoardState()}";
+            r.Info = $"{info}: {BoardState(board)}";
             if (sensor != null)
             {
                 r.Fail($"the floorboard didn't break: {r.Info}");
@@ -362,12 +376,13 @@ namespace DarkwoodMP.World
         /// </summary>
         private static IEnumerator AptFloorBroken(string[] a, Result r)
         {
+            string board = BoardOf(a);
             string seen = "";
             float until = Time.realtimeSinceStartup + 8f;
             while (Time.realtimeSinceStartup < until)
             {
-                seen = BoardState();
-                if (BoardBroken())
+                seen = BoardState(board);
+                if (BoardBroken(board))
                 {
                     break;
                 }
@@ -376,21 +391,21 @@ namespace DarkwoodMP.World
             }
 
             r.Info = seen;
-            if (!BoardBroken())
+            if (!BoardBroken(board))
             {
                 r.Fail($"the floorboard isn't broken here: {seen}");
             }
         }
 
-        private static bool BoardBroken()
+        private static bool BoardBroken(string name)
         {
-            var board = Named<Transform>(Board);
+            var board = Named<Transform>(name);
             var hole = Named<Transform>("HOLE_room_epilog_01");
             bool gone = board == null || !board.gameObject.activeInHierarchy;
             return gone && hole != null && hole.gameObject.activeInHierarchy;
         }
 
-        private static string BoardState()
+        private static string BoardState(string board)
         {
             string Of(string name)
             {
@@ -403,7 +418,7 @@ namespace DarkwoodMP.World
                 return $"{name} active {t.gameObject.activeInHierarchy}";
             }
 
-            return $"{Of(Board)}, {Of(BoardSensor)}, "
+            return $"{Of(board)}, {Of(SensorOf(board))}, "
                 + $"{Of("HOLE_room_epilog_01")}";
         }
     }
