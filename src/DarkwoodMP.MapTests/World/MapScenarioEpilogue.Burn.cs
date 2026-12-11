@@ -121,8 +121,10 @@ namespace DarkwoodMP.World
                 yield return new WaitForSeconds(0.25f);
             }
 
+            string start = "the body's CrawlStart played";
             if (!P.crawling && P.startingCrawling)
             {
+                start = "CrawlStart ended by the test";
                 // A test shortcut: our player stands where the test put it, not
                 // where the burning leaves it, and the CrawlStart clip didn't
                 // play here; end it as the clip's end does (Player's
@@ -144,7 +146,8 @@ namespace DarkwoodMP.World
             P.die();
             yield return new WaitForSeconds(1f);
             r.Info =
-                $"crawled {P.crawling} dying {P.dying}; our death told "
+                $"{start}; crawled {P.crawling} dying {P.dying}; our "
+                    + "death told "
                     + $"{OwnDeath()}; pan released "
                     + $"{PanReleased()}";
             if (!OwnDeath())

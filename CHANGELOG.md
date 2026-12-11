@@ -2,6 +2,14 @@
 
 Newest first. "Protocol N" is the network version: players can only play together when their mod versions have the same protocol. Each entry says how the change was tested; unless it says real players tried it, it was tested with scripted players and the two-game map test only.
 
+## 0.29.4
+
+*Protocol 31: plays with 0.29.3, 0.29.2 and 0.29.1.*
+
+- **No more getting stuck in the epilogue's crater in the flat's formal clothes.** When one player went through the flat's hole, a player still in the formal clothes from the wardrobe landed in the crater unable to move, couldn't crawl or die when the forest burned, and was left behind when the others went on to the credits. Playing alone, you always reach the crater through the hole, which takes your clothes, and the formal clothes have no walking, crawling or dying animations. Now the crater takes the clothes of everyone still dressed there, as the hole does.
+
+How it was tested: the build, the core's unit tests (7,791, with new ones for the undressing rule) and the formatting rules' tests; the scripted-peer tests `capture`, `handshake`, `host-combat`, `client-enemies` and `client-chars`; and two-game map batteries on Linux, all passing with no exceptions: new `map:epihole` and `map:epihole2` (both players in the formal clothes, the client and then the host going into the hole; before the fix the other player stood still for good with no crawl or death animations), which go on through the burning forest to the credits and a working main menu, with the game's own crawl animation playing; new `map:epistuck` (a player who never dies in the burning forest still gets the pan, the credits and a working main menu); and `map:epibed` and `map:epibed2` (now both naked in the crater, and both able to walk). The empty main menu players saw at the end wasn't reproduced; it came after being stuck this way, which can't happen now.
+
 ## 0.29.3
 
 *Protocol 31: plays with 0.29.2 and 0.29.1.*

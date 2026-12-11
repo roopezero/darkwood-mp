@@ -28,6 +28,8 @@ namespace DarkwoodMP.World
             Add("epibed-hole-open", BedHoleOpen, timeout: 30f);
             Add("epibed-clothes", BedClothes, timeout: 60f);
             Add("epibed-puppet", BedPuppet, timeout: 30f);
+            Add("epibed-free", BedFree, timeout: 60f);
+            Add("epibed-clips", BedClips, timeout: 30f);
             Add("epibed-sleep", BedSleep, timeout: 60f);
             Add("epibed-ending", BedEnding, timeout: 90f);
             Add("epibed-outcomes", BedOutcomes, timeout: 400f);
@@ -150,7 +152,8 @@ namespace DarkwoodMP.World
         /// <summary>
         /// "epibed-clothes naked|dressed" (either game): our player, in the
         /// crater after the other player went into the hole (or after our
-        /// own), is naked or still dressed.
+        /// own), is naked or still dressed (naked: the crater is played
+        /// naked, UndressRules).
         /// </summary>
         private static IEnumerator BedClothes(string[] a, Result r)
         {
@@ -163,9 +166,9 @@ namespace DarkwoodMP.World
                 yield return new WaitForSeconds(0.5f);
             }
 
-            // the hole's removeClothes comes 3 s after; give it time to
-            // (wrongly) reach us
-            yield return new WaitForSeconds(6f);
+            // the hole's removeClothes comes 3 s after, and a player still
+            // dressed is undressed 6 s in (UndressRules.HoleDelay)
+            yield return new WaitForSeconds(9f);
             r.Info = $"{ClothesOf(P)}; {Where()}";
             bool body = LibraryOf(P).Contains("Naked");
             if (!D.preset.name.Contains("crater"))
@@ -176,6 +179,83 @@ namespace DarkwoodMP.World
             {
                 r.Fail(r.Info);
             }
+        }
+
+        /// <summary>
+        /// "epibed-free" (either game): in the crater, our player can walk
+        /// (nothing Player.ProcessMovement checks holds it), whichever player
+        /// went into the hole.
+        /// </summary>
+        private static IEnumerator BedFree(string[] a, Result r)
+        {
+            float until = Time.realtimeSinceStartup + 30f;
+            while (Time.realtimeSinceStartup < until && !CanWalk(P))
+            {
+                yield return new WaitForSeconds(0.5f);
+            }
+
+            r.Info = $"{WalkState(P)}; {ClothesOf(P)}; {Where()}";
+            if (!CanWalk(P))
+            {
+                r.Fail($"our player can't walk: {r.Info}");
+            }
+        }
+
+        /// The crater's clips the player's body needs (the crawl after the
+        /// first death, the deaths).
+        private static readonly string[] CraterClips =
+        {
+            "CrawlStart", "CrawlIdle", "CrawlWalk", "CrawlRotateLeft",
+            "CrawlRotateRight", "Death1", "Idle", "Walk", "Fight",
+            "GetUpFromBed",
+        };
+
+        /// <summary>
+        /// "epibed-clips" (either game): which of the crater's clips our
+        /// body's animation library has (info only).
+        /// </summary>
+        private static IEnumerator BedClips(string[] a, Result r)
+        {
+            var lib = P.torsoAnimator.Library;
+            var sb = new StringBuilder(LibraryOf(P) + ":");
+            foreach (string name in CraterClips)
+            {
+                string mark = "-";
+                if (lib.GetClipByName(name) != null)
+                {
+                    mark = "+";
+                }
+
+                sb.Append(' ').Append(mark).Append(name);
+            }
+
+            r.Info = sb.ToString();
+            yield break;
+        }
+
+        /// What Player.ProcessMovement checks before it moves the player.
+        private static bool CanWalk(Player p)
+        {
+            return !Core.forbidInputs && !p.performingAction && !p.inMenu()
+                && !p.immobilised && !p.placingItem && !p.crafting
+                && !p.disarmingTrap && !p.constructing && !p.dying
+                && !p.endingDragging && !p.dodging;
+        }
+
+        private static string WalkState(Player p)
+        {
+            string clip = "none";
+            if (p.torsoAnimator != null && p.torsoAnimator.CurrentClip != null)
+            {
+                clip = p.torsoAnimator.CurrentClip.name;
+            }
+
+            return $"forbidInputs {Core.forbidInputs}, performingAction "
+                + $"{p.performingAction}, inMenu {p.inMenu()}, immobilised "
+                + $"{p.immobilised}, dying {p.dying}, crawling "
+                + $"{p.crawling}, inDialogue {p.inDialogue}, clip {clip}, "
+                + $"playing {p.torsoAnimator.Playing}, timeScale "
+                + $"{Time.timeScale:0.##}";
         }
 
         /// <summary>

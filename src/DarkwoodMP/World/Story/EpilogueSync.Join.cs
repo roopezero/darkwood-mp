@@ -73,11 +73,13 @@ namespace DarkwoodMP.World.Story
         // ---- host: late joiners --------------------------------------------
 
         /// <summary>
-        /// Each frame (Plugin.Update), host: a world in the epilogue alone
+        /// Each frame (Plugin.Update): our player is undressed after the
+        /// hole if need be (Undress); host: a world in the epilogue alone
         /// becomes the shared epilogue.
         /// </summary>
         internal void Update()
         {
+            Undress();
             var s = S;
             bool host = s != null && s.IsHost;
             if (!EpilogueRules.Adopts(host, InEpilogueAlone(), _over))

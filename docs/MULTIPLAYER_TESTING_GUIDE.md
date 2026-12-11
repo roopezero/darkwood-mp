@@ -43,10 +43,15 @@ is the same with the host playing on alone to the flat before the client joins, 
 Being's two burnings and the fire they start run in both games; `EPICRATER_BY=client` has the client do the killing
 and burning instead of the host.
 `map:epibed` goes to the flat, where the client breaks both floorboards over the hole and goes in: in the crater
-the client is naked and the host isn't, in both games and on both puppets; back in the room after the crater the
+both are naked (the host's clothes are taken there, as the hole does), in both games and on both puppets, and both
+can walk; back in the room after the crater the
 client lies down in the bed, the sleep's cutscene plays in both games, and the host's outcomes (never turned on by
 the test) end in the credits, with the client following to a working main menu. `map:epibed2` is the same with the
-host doing it.
+host doing it. `map:epihole` has both players change into the flat's formal clothes first; the client goes into the
+hole, and the host, still dressed, must be undressed in the crater, walk, crawl and die (the real CrawlStart clip
+playing), and both reach the credits and a working main menu; `map:epihole2` is the same with the host going in.
+`map:epistuck` has the client never die in the burning forest: the pan comes for both after the minute's wait, and
+the client still reaches the credits and a working main menu.
 
 `map:epistreet` walks the first part's looping street: each player in turn walks into the triggers that move its two
 blocks of buildings, and both games' blocks are checked after every walk (a move is shared whoever walks, and a block
