@@ -52,7 +52,7 @@ namespace DarkwoodMP.World.Scripted
 
         /// <summary>
         /// The GameEvents that a repeatable area trigger runs on enter or
-        /// exit (built when needed).
+        /// exit, and those they chain to (built when needed).
         /// </summary>
         private HashSet<GameEvents> _areaEvents;
 
@@ -313,8 +313,9 @@ namespace DarkwoodMP.World.Scripted
         }
 
         /// <summary>
-        /// Whether this step only changes how a place looks or sounds, in a
-        /// repeatable area trigger's events.
+        /// Whether this step is the walker's own in a repeatable area
+        /// trigger's events, or events they chain to (AreaStepRules): how
+        /// the place looks or sounds, or objects shown or hidden.
         /// </summary>
         public bool IsAreaLook(GameEvent ge, GameObject thisGO)
         {
@@ -323,13 +324,32 @@ namespace DarkwoodMP.World.Scripted
                 return false;
             }
 
-            if (!LookSteps.Contains(ge.type)
-                && !(ge.type == GameEvent.Type.runFunction && ge.Value != null
-                    && LookFunctions.Contains(ge.Value)))
+            bool look = LookSteps.Contains(ge.type)
+                || (ge.type == GameEvent.Type.runFunction && ge.Value != null
+                    && LookFunctions.Contains(ge.Value));
+            bool shows = ge.type == GameEvent.Type.gameObject
+                && (ge.gameObjectModifyType
+                        == GameEvent.GameObjectModify.setActive
+                    || ge.gameObjectModifyType
+                        == GameEvent.GameObjectModify.renderer);
+            if (!look && !shows)
             {
                 return false;
             }
 
+            var facts = new AreaStepFacts
+            {
+                InAreaEvents = InAreaEvents(ge, thisGO),
+                Look = look,
+                ShowsOrHides = shows,
+                ShowsCharacter = shows && ShowsCharacter(ge),
+            };
+
+            return AreaStepRules.IsWalkersOwn(facts);
+        }
+
+        private bool InAreaEvents(GameEvent ge, GameObject thisGO)
+        {
             if (_areasDirty || _areaEvents == null)
             {
                 _areaEvents = AreaEvents();
@@ -348,9 +368,28 @@ namespace DarkwoodMP.World.Scripted
             return false;
         }
 
+        private static bool ShowsCharacter(GameEvent ge)
+        {
+            foreach (var go in ge.targetGameObjects)
+            {
+                if (go != null && go.GetComponent<Character>() != null)
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        /// <summary>
+        /// The GameEvents that repeatable area triggers run on enter or
+        /// exit, and those their steps chain to (fireEvent on a GameEvents),
+        /// on and on.
+        /// </summary>
         private static HashSet<GameEvents> AreaEvents()
         {
             var set = new HashSet<GameEvents>();
+            var todo = new Stack<GameEvents>();
             foreach (var et in UnityEngine.Object
                 .FindObjectsOfType<EventTriggers>(true))
             {
@@ -365,20 +404,46 @@ namespace DarkwoodMP.World.Scripted
                         && t.type == global::EventTrigger.Type.area
                         && t.multipleFire)
                     {
-                        if (t.gameEvents != null)
-                        {
-                            set.Add(t.gameEvents);
-                        }
-
-                        if (t.gameEventsExit != null)
-                        {
-                            set.Add(t.gameEventsExit);
-                        }
+                        todo.Push(t.gameEvents);
+                        todo.Push(t.gameEventsExit);
                     }
                 }
             }
 
+            while (todo.Count > 0)
+            {
+                GameEvents g = todo.Pop();
+                if (g == null || !set.Add(g) || g.events == null)
+                {
+                    continue;
+                }
+
+                foreach (var e in g.events)
+                {
+                    PushChained(todo, e);
+                }
+            }
+
             return set;
+        }
+
+        /// The GameEvents a fireEvent step fires (not a world event by
+        /// name).
+        private static void PushChained(Stack<GameEvents> todo, GameEvent e)
+        {
+            if (e == null || e.type != GameEvent.Type.fireEvent
+                || e.activeModifier)
+            {
+                return;
+            }
+
+            foreach (var go in e.targetGameObjects)
+            {
+                if (go != null)
+                {
+                    todo.Push(go.GetComponent<GameEvents>());
+                }
+            }
         }
 
         /// <summary>

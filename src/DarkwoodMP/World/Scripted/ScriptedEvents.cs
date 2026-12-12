@@ -29,9 +29,11 @@ namespace DarkwoodMP.World.Scripted
     /// - shared: everything else (objects shown, hidden, moved or removed,
     ///   sprites, animations, sounds, flags, characters spawned, chained
     ///   events). It runs in every game. Except in an area trigger that fires
-    ///   each time a player walks in: there the steps that only change how the
-    ///   place looks and sounds (colour fades, particles, sounds) are the
-    ///   player's own (IsAreaLook). A joiner's own copies of enemies an event
+    ///   each time a player walks in, and the events it chains to: there the
+    ///   steps that only change how the place looks and sounds (colour fades,
+    ///   particles, sounds) and those that show or hide objects (a building's
+    ///   floor swapped for its cellar) are the player's own (IsAreaLook,
+    ///   AreaStepRules). A joiner's own copies of enemies an event
     ///   spawns stay frozen and hidden as always (NetEnemies.LocalOnly); the
     ///   host's are the ones that show.
     ///

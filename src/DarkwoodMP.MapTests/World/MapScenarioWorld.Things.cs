@@ -90,7 +90,7 @@ namespace DarkwoodMP.World
         /// Stops moving it as soon as our hold is let go of (another player has
         /// it). held(true) if we held it to the end.
         /// </summary>
-        private static IEnumerator DragFor(
+        internal static IEnumerator DragFor(
             Item it, Vector3 by, float secs, Action<bool> held)
         {
             var start = it.transform.position;

@@ -15,6 +15,8 @@ namespace DarkwoodMP.World
             Add("epistreet-dump", StreetDump, timeout: 30f);
             Add("epistreet-walk", StreetWalk, timeout: 60f);
             Add("epistreet-blocks", StreetBlocks, timeout: 30f);
+            Add("epicellar-dump", CellarDump, timeout: 30f);
+            RegisterCellar();
         }
 
         /// How far a block may stand from where a step expects it.
