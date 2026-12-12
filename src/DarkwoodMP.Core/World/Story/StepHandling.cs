@@ -27,5 +27,8 @@ namespace DarkwoodMP.World.Story
         /// A new joiner: the host's epilogue is on, in this part
         /// (JoinPart).
         JoinPart,
+
+        /// The host: a joiner went to the credits (JoinerCredits).
+        JoinerCredits,
     }
 }

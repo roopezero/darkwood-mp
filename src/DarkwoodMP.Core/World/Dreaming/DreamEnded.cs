@@ -8,5 +8,9 @@ namespace DarkwoodMP.World.Dreaming
 
         /// The shared dream that ended (DreamSync.Shared).
         public string Dream { get; init; }
+
+        /// The preset of the part that ended (Dreams.preset's name): in the
+        /// epilogue, which of its parts ("" if unknown).
+        public string Part { get; init; }
     }
 }

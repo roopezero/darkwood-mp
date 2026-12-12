@@ -550,6 +550,9 @@ namespace DarkwoodMP.Net
         /// preset name): sent to a joiner as it is let in while the host
         /// plays the epilogue; the joiner goes into that part (its loading
         /// save's dream, or the startDream way) instead of the first.
+        /// client -> host, 8 our outcomes screen is over, we go to the
+        /// credits (value empty): the host goes too, unless its own
+        /// outcomes screen shows (its end then takes everyone).
         /// </summary>
         EpilogueStep = 89,
         /// <summary>
@@ -756,7 +759,11 @@ namespace DarkwoodMP.Net
         /// Either way: str the outcome (Dreams.outcome, e.g. "playerDeath"),
         /// str the shared dream that ended (its DreamSync.Shared: a level
         /// dream, a stage of the prologue, World.Prologue, or the epilogue,
-        /// Chapters.EpilogueDream). The shared dream ends with this outcome.
+        /// Chapters.EpilogueDream), str the preset of the part that ended
+        /// (Dreams.preset: which of the epilogue's parts; "" if unknown).
+        /// The shared dream ends with this outcome. In the epilogue an end
+        /// counts only in a game in that same part (DreamRules.SamePart):
+        /// a game a part ahead isn't pushed on again.
         /// From a client: its dream ended (it died, or reached the end); the
         /// host ends its own with that outcome and passes it on, if it's the
         /// dream the host is in. From the host: end yours with it

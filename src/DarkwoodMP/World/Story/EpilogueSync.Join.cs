@@ -166,10 +166,20 @@ namespace DarkwoodMP.World.Story
         /// </summary>
         private IEnumerator LateJoin(string part)
         {
+            // A Resync (or a rejoin) is told this while its old world, the
+            // one it's replacing, is still loaded: wait for that to go.
+            bool replacing = WorldShare.InWorld;
             float until = Time.realtimeSinceStartup + LoadFor;
-            while (Playing && Time.realtimeSinceStartup < until
-                && !WorldShare.WorldReady && !InEpilogueNow())
+            while (Playing && Time.realtimeSinceStartup < until)
             {
+                replacing = replacing && WorldShare.InWorld;
+                bool waits = EpilogueRules.LateJoinWaits(
+                    replacing, WorldShare.WorldReady, InEpilogueNow());
+                if (!waits)
+                {
+                    break;
+                }
+
                 yield return null;
             }
 

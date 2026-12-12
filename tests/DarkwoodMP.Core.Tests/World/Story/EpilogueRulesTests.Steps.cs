@@ -30,6 +30,7 @@ namespace DarkwoodMP.Tests.World.Story
             [InlineData(EpilogueStep.JoinPart, StepHandling.Ignore)]
             [InlineData(EpilogueStep.Outcomes, StepHandling.Ignore)]
             [InlineData(EpilogueStep.None, StepHandling.Ignore)]
+            [InlineData(EpilogueStep.Credits, StepHandling.JoinerCredits)]
             public void Takes_a_peers_crawl_and_fire_on_the_host(
                 EpilogueStep step,
                 StepHandling handling)

@@ -21,6 +21,7 @@ namespace DarkwoodMP.Tests.World.Dreaming
             Shared = true,
             OutcomeAllowed = true,
             SameDream = true,
+            SamePart = true,
         };
 
         static Seconds T(float s) => new Seconds(s);
@@ -280,6 +281,26 @@ namespace DarkwoodMP.Tests.World.Dreaming
                 step.ShouldBe(HostEndStep.NotPassedOn);
             }
 
+            [Fact]
+            public void Drops_an_epilogue_end_from_another_part()
+            {
+                var step = DreamRules.HostEnd(
+                    Dreaming,
+                    Host with { EpiloguePlaying = true, SamePart = false });
+
+                step.ShouldBe(HostEndStep.Drop);
+            }
+
+            [Fact]
+            public void Takes_an_epilogue_end_from_our_part()
+            {
+                var step = DreamRules.HostEnd(
+                    Dreaming,
+                    Host with { EpiloguePlaying = true });
+
+                step.ShouldBe(HostEndStep.RelayAndEnd);
+            }
+
             public static TheoryData<DreamFacts, DreamShareFacts> Dropped =>
                 new TheoryData<DreamFacts, DreamShareFacts>
                 {
@@ -318,6 +339,26 @@ namespace DarkwoodMP.Tests.World.Dreaming
             public void Ends_ours_without_looking_at_the_name()
             {
                 var step = DreamRules.ClientEnd(Dreaming, FromHost);
+
+                step.ShouldBe(ClientEndStep.End);
+            }
+
+            [Fact]
+            public void Drops_the_hosts_end_of_a_part_we_left()
+            {
+                var step = DreamRules.ClientEnd(
+                    Dreaming,
+                    FromHost with { EpiloguePlaying = true, SamePart = false });
+
+                step.ShouldBe(ClientEndStep.Drop);
+            }
+
+            [Fact]
+            public void Ends_another_dreams_part_outside_the_epilogue()
+            {
+                var step = DreamRules.ClientEnd(
+                    Dreaming,
+                    FromHost with { SamePart = false });
 
                 step.ShouldBe(ClientEndStep.End);
             }
@@ -465,6 +506,20 @@ namespace DarkwoodMP.Tests.World.Dreaming
                 var step = DreamRules.OnPendingEnd(dream, pending, false);
 
                 step.ShouldBe(PendingEnd.Keep);
+            }
+        }
+
+        public class SamePart
+        {
+            [Theory]
+            [InlineData("part_a", "part_a", true)]
+            [InlineData("part_a", "part_b", false)]
+            [InlineData("", "part_b", true)]
+            [InlineData(null, "part_b", true)]
+            public void Matches_the_same_part_or_none_named(
+                string ended, string ours, bool same)
+            {
+                DreamRules.SamePart(ended, ours).ShouldBe(same);
             }
         }
     }

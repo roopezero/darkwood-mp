@@ -156,6 +156,77 @@ namespace DarkwoodMP.Tests.World.Story
             }
         }
 
+        public class FallbackOutcome
+        {
+            [Fact]
+            public void Takes_the_default_one()
+            {
+                var names = new[] { "died", "default" };
+
+                EpilogueRules.FallbackOutcome(names).ShouldBe(1);
+            }
+
+            [Fact]
+            public void Takes_the_first_without_a_default()
+            {
+                var names = new[] { "died", "woke" };
+
+                EpilogueRules.FallbackOutcome(names).ShouldBe(0);
+            }
+
+            [Fact]
+            public void Finds_none_without_outcomes()
+            {
+                var names = new string[0];
+
+                EpilogueRules.FallbackOutcome(names).ShouldBe(-1);
+            }
+        }
+
+        public class LateJoinWaits
+        {
+            [Fact]
+            public void Waits_for_the_old_world_to_go()
+            {
+                EpilogueRules.LateJoinWaits(true, true, true).ShouldBeTrue();
+            }
+
+            [Fact]
+            public void Waits_for_the_hosts_world_to_load()
+            {
+                var waits = EpilogueRules.LateJoinWaits(false, false, false);
+
+                waits.ShouldBeTrue();
+            }
+
+            [Theory]
+            [InlineData(true, false)]
+            [InlineData(false, true)]
+            public void Goes_on_once_loaded_or_in_the_epilogue(
+                bool ready, bool inEpilogue)
+            {
+                var waits =
+                    EpilogueRules.LateJoinWaits(false, ready, inEpilogue);
+
+                waits.ShouldBeFalse();
+            }
+        }
+
+        public class FollowsCredits
+        {
+            [Fact]
+            public void Follows_a_joiner_to_the_credits()
+            {
+                EpilogueRules.FollowsCredits(false).ShouldBeTrue();
+            }
+
+            [Fact]
+            public void Waits_for_our_own_outcomes_screen()
+            {
+                EpilogueRules.FollowsCredits(true).ShouldBeFalse();
+            }
+        }
+
         public class BeforeCredits
         {
             [Theory]

@@ -235,7 +235,7 @@ namespace DarkwoodMP.World.Dreaming
             }
 
             _ended = true;
-            var w = EndMessage(d.outcome);
+            var w = EndMessage(d.outcome, PresetOf(d));
             if (send == EndSend.Broadcast)
             {
                 S.Broadcast(w, Channel.Control, reliable: true);
@@ -250,10 +250,16 @@ namespace DarkwoodMP.World.Dreaming
                     + "does");
         }
 
-        private PacketWriter EndMessage(string outcome)
+        private PacketWriter EndMessage(string outcome, string part)
         {
             var w = S.Begin(MsgType.DreamEnd);
-            var end = new DreamEnded { Outcome = outcome, Dream = Shared };
+            var end = new DreamEnded
+            {
+                Outcome = outcome,
+                Dream = Shared,
+                Part = part,
+            };
+
             DreamEnd.Write(w, end);
             return w;
         }
@@ -326,6 +332,7 @@ namespace DarkwoodMP.World.Dreaming
             {
                 FromHost = from == S.HostId,
                 SameDream = end.Dream == Shared,
+                SamePart = DreamRules.SamePart(end.Part, PresetOf(d)),
             };
 
             if (S.IsHost)
@@ -335,6 +342,13 @@ namespace DarkwoodMP.World.Dreaming
             }
 
             ClientEndStep step = DreamRules.ClientEnd(dream, share);
+            if (step == ClientEndStep.Drop && !share.SamePart)
+            {
+                Plugin.Log.LogInfo(
+                    $"[dream] the host's {end.Part} ended ({outcome}), but "
+                        + $"we're in {PresetOf(d)}: not ours");
+            }
+
             if (step == ClientEndStep.KeepPending)
             {
                 _pendingEnd = outcome;
@@ -366,6 +380,13 @@ namespace DarkwoodMP.World.Dreaming
             HostEndStep step = DreamRules.HostEnd(dream, share);
             if (step == HostEndStep.Drop)
             {
+                if (!share.SamePart)
+                {
+                    Plugin.Log.LogInfo(
+                        $"[dream] {S.NameOf(from)}'s {end.Part} ended, but "
+                            + $"we're in {PresetOf(d)}: not ours");
+                }
+
                 return;
             }
 
@@ -383,8 +404,8 @@ namespace DarkwoodMP.World.Dreaming
                 $"[dream] {S.NameOf(from)}'s dream ended ({end.Outcome}): "
                     + "ours and everyone's end");
             S.Broadcast(
-                EndMessage(end.Outcome), Channel.Control, reliable: true,
-                except: from);
+                EndMessage(end.Outcome, end.Part), Channel.Control,
+                reliable: true, except: from);
             EndHere(d, end.Outcome);
         }
     }

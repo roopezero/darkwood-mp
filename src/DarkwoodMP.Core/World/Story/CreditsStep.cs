@@ -10,7 +10,8 @@ namespace DarkwoodMP.World.Story
         /// The host: Playing goes false, GameEnd phase 1, the server stops.
         HostStops,
 
-        /// A joiner: Playing goes false, and it leaves.
+        /// A joiner: Playing goes false, it tells the host (EpilogueStep
+        /// Credits), and it leaves.
         JoinerLeaves,
     }
 }

@@ -111,7 +111,9 @@ namespace DarkwoodMP.World.Dreaming
 
         /// What the host does with a client's DreamEnd (DreamSync.OnEnd).
         /// The outcome must be one the epilogue allows; the shell asks
-        /// EpilogueSync only after the other checks pass.
+        /// EpilogueSync only after the other checks pass. In the epilogue,
+        /// only the end of the part we're in: a joiner a part ahead (or
+        /// behind) doesn't move us on from another part.
         public static HostEndStep HostEnd(
             in DreamFacts dream,
             in DreamShareFacts share)
@@ -120,7 +122,8 @@ namespace DarkwoodMP.World.Dreaming
                 || !dream.HasDreams
                 || !dream.Dreaming
                 || share.Ended
-                || !share.OutcomeAllowed)
+                || !share.OutcomeAllowed
+                || OtherPart(share))
             {
                 return HostEndStep.Drop;
             }
@@ -134,7 +137,10 @@ namespace DarkwoodMP.World.Dreaming
         }
 
         /// What a client does with the host's DreamEnd (DreamSync.OnEnd).
-        /// The dream's name isn't looked at.
+        /// The dream's name isn't looked at; in the epilogue, the part's
+        /// is: the host's end of a part we've already left would push us on
+        /// from the part we're in now (the game takes an outcome it doesn't
+        /// have as its default, the next part).
         public static ClientEndStep ClientEnd(
             in DreamFacts dream,
             in DreamShareFacts share)
@@ -154,13 +160,21 @@ namespace DarkwoodMP.World.Dreaming
                 return ClientEndStep.Drop;
             }
 
-            if (share.Ended)
+            if (share.Ended || OtherPart(share))
             {
                 return ClientEndStep.Drop;
             }
 
             return ClientEndStep.End;
         }
+
+        /// An epilogue end from a part other than ours.
+        static bool OtherPart(in DreamShareFacts share) =>
+            share.EpiloguePlaying && !share.SamePart;
+
+        /// Whether an end names our part: the same preset, or none named.
+        public static bool SamePart(string ended, string ours) =>
+            string.IsNullOrEmpty(ended) || ended == ours;
 
         /// What a client does with the host's DreamStart
         /// (DreamSync.OnStart). A pending start clears the pending end and

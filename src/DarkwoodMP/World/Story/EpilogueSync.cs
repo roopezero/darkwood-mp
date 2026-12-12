@@ -270,7 +270,8 @@ namespace DarkwoodMP.World.Story
 
         /// <summary>
         /// The only code reading a dream's outcomes for the rules: the names
-        /// of its preset's outcomes (null: no Dreams or no preset).
+        /// of its preset's outcomes, then the parts its fallback outcome
+        /// goes on to (null: no Dreams or no preset).
         /// </summary>
         private List<string> OutcomeNamesOf(Dreams d)
         {
@@ -280,11 +281,29 @@ namespace DarkwoodMP.World.Story
             }
 
             var names = new List<string>();
+            var outcomes = new List<DreamPreset.Outcome>();
             foreach (var o in d.preset.outcomes)
             {
                 if (o != null)
                 {
                     names.Add(o.name);
+                    outcomes.Add(o);
+                }
+            }
+
+            int fallback = EpilogueRules.FallbackOutcome(names);
+            if (fallback < 0)
+            {
+                return names;
+            }
+
+            foreach (var e in outcomes[fallback].effects)
+            {
+                if (e != null && e.destPrefab != null
+                    && e.type
+                        == DreamPreset.Outcome.Effect.Type.transferToDream)
+                {
+                    names.Add(e.destPrefab.name);
                 }
             }
 
@@ -327,6 +346,9 @@ namespace DarkwoodMP.World.Story
             Plugin.Log.LogInfo(
                 "[epilogue] our outcomes are over: to the credits, leaving the "
                     + "session");
+            var w = s.Begin(MsgType.EpilogueStep);
+            EpilogueStepMessage.WriteCredits(w);
+            s.SendToHost(w, Channel.Control, reliable: true);
             Leave("The game has ended.");
         }
 
@@ -355,6 +377,31 @@ namespace DarkwoodMP.World.Story
 
             _toMenu = true;
             Plugin.Instance.StartCoroutine(ToMenu());
+        }
+
+        /// <summary>
+        /// Host: a joiner's outcomes screen is over and it went to the
+        /// credits: so do we, unless our own outcomes screen shows.
+        /// </summary>
+        private void JoinerCredits(ulong from)
+        {
+            var outcomes =
+                UnityEngine.Object.FindObjectOfType<EpilogueOutcomes>();
+            bool shown = outcomes != null
+                && outcomes.gameObject.activeInHierarchy;
+            if (!EpilogueRules.FollowsCredits(shown))
+            {
+                Plugin.Log.LogInfo(
+                    $"[epilogue] {S.NameOf(from)} went to the credits; ours "
+                        + "come after our outcomes");
+                return;
+            }
+
+            Plugin.Log.LogInfo(
+                $"[epilogue] {S.NameOf(from)} went to the credits: so do we");
+            BeforeCredits();
+            Chapters.ToCredits();
+            Plugin.Instance.StartCoroutine(Chapters.ToMenuAfterEnding());
         }
 
         private IEnumerator ToMenu()
@@ -424,6 +471,9 @@ namespace DarkwoodMP.World.Story
                     return;
                 case StepHandling.JoinPart:
                     JoinPart(note.Value);
+                    return;
+                case StepHandling.JoinerCredits:
+                    JoinerCredits(from);
                     return;
                 default:
                     return;

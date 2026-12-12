@@ -126,9 +126,12 @@ namespace DarkwoodMP.World.Story
         }
 
         /// Whether a dream's end counts (EpilogueSync.OutcomeAllowed):
-        /// while Playing, only one of the preset's outcomes by name.
-        /// outcomes holds the names of the preset's outcomes that aren't
-        /// null; null means no Dreams or no preset, and allows any.
+        /// while Playing, only one the part can be asked for. outcomes holds
+        /// the names of the preset's outcomes that aren't null, and the
+        /// parts its fallback outcome (FallbackOutcome) goes on to: the
+        /// street's stairs end it with an endDream step naming the next
+        /// part, which the game, having no outcome of that name, takes as
+        /// its default. null means no Dreams or no preset, and allows any.
         public static bool OutcomeAllowed(
             bool playing,
             IReadOnlyList<string> outcomes,
@@ -150,6 +153,27 @@ namespace DarkwoodMP.World.Story
             return false;
         }
 
+        /// The outcome the game takes for a name it doesn't have
+        /// (Dreams.getOutcome): the one named "default", or else the first.
+        /// -1 for none.
+        public static int FallbackOutcome(IReadOnlyList<string> names)
+        {
+            for (var i = 0; i < names.Count; i++)
+            {
+                if (names[i] == "default")
+                {
+                    return i;
+                }
+            }
+
+            if (names.Count > 0)
+            {
+                return 0;
+            }
+
+            return -1;
+        }
+
         /// What going to the credits does (EpilogueSync.BeforeCredits).
         public static CreditsStep BeforeCredits(
             bool session,
@@ -168,6 +192,30 @@ namespace DarkwoodMP.World.Story
 
             return CreditsStep.JoinerLeaves;
         }
+
+        /// Joiner let in while the host plays the epilogue
+        /// (EpilogueSync.LateJoin): whether it still waits before going into
+        /// the host's part. It waits while the old world it is replacing (a
+        /// Resync's, still in the epilogue) hasn't gone yet, then until the
+        /// host's world has loaded or its save took it into the epilogue.
+        public static bool LateJoinWaits(
+            bool replacing, bool ready, bool inEpilogue)
+        {
+            if (replacing)
+            {
+                return true;
+            }
+
+            return !ready && !inEpilogue;
+        }
+
+        /// Host: whether a joiner's going to the credits takes us there now.
+        /// Not while our own outcomes screen shows: its own end comes, and
+        /// takes everyone. Otherwise, at once: the joiner's credits mean the
+        /// epilogue is over, and nothing else would end ours (it once
+        /// didn't, when the host's outcomes never came).
+        public static bool FollowsCredits(bool ownOutcomesShown) =>
+            !ownOutcomesShown;
 
         /// What happens to a world event (EpilogueSync.WorldEventFired).
         /// Once the pan is released, the first of ours and the game's own
@@ -359,6 +407,11 @@ namespace DarkwoodMP.World.Story
             if (facts.Step == EpilogueStep.LayoutAsk)
             {
                 return StepHandling.LayoutAsk;
+            }
+
+            if (facts.Step == EpilogueStep.Credits)
+            {
+                return StepHandling.JoinerCredits;
             }
 
             return StepHandling.Ignore;

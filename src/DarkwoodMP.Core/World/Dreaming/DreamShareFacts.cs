@@ -46,5 +46,9 @@ namespace DarkwoodMP.World.Dreaming
         /// The DreamEnd names the dream we share; a DreamStart, the dream
         /// our player is in.
         public bool SameDream { get; init; }
+
+        /// The DreamEnd names the part our player is in (Dreams.preset), or
+        /// no part.
+        public bool SamePart { get; init; }
     }
 }

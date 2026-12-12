@@ -33,6 +33,13 @@ namespace DarkwoodMP.World.Story
             Write(w, EpilogueStep.Crawled, "");
         }
 
+        /// Joiner: our outcomes screen is over, we go to the credits (value
+        /// empty).
+        public static void WriteCredits(PacketWriter w)
+        {
+            Write(w, EpilogueStep.Credits, "");
+        }
+
         /// Joiner: the Being burned in our game (value: the crater's events
         /// that ran, EpilogueRules.BurnEvents or LastBurnEvents).
         public static void WriteBurn(PacketWriter w, string events)
