@@ -159,7 +159,9 @@ namespace DarkwoodMP.Sync.Players
 
             if (PlayerFxRules.ShotIsOurs(ours, Sharing, gun != null))
             {
-                OurShot(gun);
+                // fireWeapon added the recoil after its shots
+                float spread = player.currentAim - gun.recoilAmount;
+                OurShot(gun, spread);
             }
         }
 
@@ -193,8 +195,16 @@ namespace DarkwoodMP.Sync.Players
             }
         }
 
-        private void OurShot(InvItem gun)
+        private void OurShot(InvItem gun, float spread)
         {
+            string item = "";
+            int projectiles = 0;
+            if (gun.item != null)
+            {
+                item = gun.type;
+                projectiles = Mathf.Clamp(gun.projectileAmount, 0, 255);
+            }
+
             string s = "";
             if (gun.muzzlePrefab != null)
             {
@@ -221,6 +231,9 @@ namespace DarkwoodMP.Sync.Players
                 Particles = particles,
                 Flash = flashFlag,
                 Offset = new Vec3(offset.x, offset.y, offset.z),
+                Item = item,
+                Projectiles = (byte)projectiles,
+                Spread = spread,
             });
 
             Send(w, reliable: false);

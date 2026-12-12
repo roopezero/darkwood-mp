@@ -13,6 +13,9 @@ namespace DarkwoodMP.Tests.Sync.Players
             Particles = "",
             Flash = 1,
             Offset = new Vec3(1f, -2f, 0.5f),
+            Item = "f",
+            Projectiles = 2,
+            Spread = 1f,
         };
 
         static PacketWriter Written(ulong owner, MuzzleFlash shot)
@@ -26,7 +29,7 @@ namespace DarkwoodMP.Tests.Sync.Players
         public class Write
         {
             [Fact]
-            public void Writes_the_owner_the_prefabs_the_flash_and_the_offset()
+            public void Writes_the_owner_the_muzzle_then_the_projectiles()
             {
                 var w = Written(3, Shot);
 
@@ -42,6 +45,9 @@ namespace DarkwoodMP.Tests.Sync.Players
                     0x00, 0x00, 0x80, 0x3F,
                     0x00, 0x00, 0x00, 0xC0,
                     0x00, 0x00, 0x00, 0x3F,
+                    1, 0, 0x66,
+                    2,
+                    0x00, 0x00, 0x80, 0x3F,
                 });
             }
         }
@@ -61,6 +67,9 @@ namespace DarkwoodMP.Tests.Sync.Players
                 shot.Particles.ShouldBe("");
                 shot.Flash.ShouldBe((byte)7);
                 shot.Offset.Y.ShouldBe(-2f);
+                shot.Item.ShouldBe("f");
+                shot.Projectiles.ShouldBe((byte)2);
+                shot.Spread.ShouldBe(1f);
             }
         }
     }

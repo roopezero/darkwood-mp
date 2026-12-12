@@ -234,7 +234,8 @@ def serve(port, inp):
                     if fx_step == 0 and ((real_at and time.time() - real_at > 1) or el > 4):
                         print(f"our player at {pos[0] + 80:.0f},{pos[2]:.0f}, beside the client's", flush=True)
                         c.sendall(frame(bytes([50]) + struct.pack("<Q", 1) + bytes([2]) + s16("player_melee_hit") + struct.pack("<f", 1.0) + s16("footsteps_grass") + struct.pack("<f", 0.5)))
-                        c.sendall(frame(bytes([51]) + struct.pack("<Q", 1) + s16("") + s16("") + bytes([1]) + struct.pack("<fff", 0, 10, 0)))
+                        c.sendall(frame(bytes([51]) + struct.pack("<Q", 1) + s16("") + s16("") + bytes([1]) + struct.pack("<fff", 0, 10, 0)
+                                         + s16("") + bytes([0]) + struct.pack("<f", 0)))
                         c.sendall(frame(bytes([52]) + struct.pack("<Q", 1) + bytes([1]) + s16("FX/Bloodsplats/Shotsplat_stay") + struct.pack("<ff", 0, 45)))
                         c.sendall(frame(bytes([52]) + struct.pack("<Q", 1) + bytes([2]) + s16("fire_flamesV2_burningEnemy_01") + s16("fire_loop_01")))
                         fx_step = 1

@@ -191,6 +191,8 @@ namespace DarkwoodMP.Sync.Players
                     worldSpace: true);
             }
 
+            Projectiles(t, shot);
+
             if (WorldActions.Debug)
             {
                 Plugin.Log.LogInfo($"[fx] {_s.NameOf(owner)} fired ({muzzle})");
@@ -258,6 +260,74 @@ namespace DarkwoodMP.Sync.Players
             {
                 rp.StopBurning();
                 Plugin.Log.LogInfo($"[fx] {who} stopped burning");
+            }
+        }
+
+        /// <summary>
+        /// For the tests: the projectiles shown from puppets' guns.
+        /// </summary>
+        internal int FlamesShown { get; private set; }
+
+        /// <summary>
+        /// A puppet's shot from a gun that fires projectiles (a
+        /// flamethrower's flames): the same ones, from our own item
+        /// database, as Player.spawnBullet makes them, each with a spread
+        /// of its own. They only show: the shooter's own did the burning,
+        /// and its game sent what they touched, so ours touch nothing.
+        /// </summary>
+        private void Projectiles(Transform puppet, in MuzzleFlash shot)
+        {
+            var db = Singleton<ItemsDatabase>.Instance;
+            bool known = shot.Item != "" && db != null
+                && db.hasItem(shot.Item);
+            int n = PlayerFxRules.ProjectilesShown(known, shot.Projectiles);
+            if (n == 0)
+            {
+                return;
+            }
+
+            InvItem gun = db.getItem(shot.Item, instantiate: false);
+            var prefab = gun.item as GameObject;
+            if (prefab == null || prefab.GetComponent<Flame>() == null)
+            {
+                return;
+            }
+
+            float spread = PlayerFxRules.SpreadShown(shot.Spread);
+            var body = puppet.GetComponent<Collider>();
+            for (int i = 0; i < n; i++)
+            {
+                float yaw = UnityEngine.Random.Range(-spread, spread);
+                GameObject flame = Core.AddPrefab(
+                    prefab, puppet.position,
+                    Quaternion.Euler(90f, puppet.eulerAngles.y + yaw, 0f),
+                    null);
+                Harmless(flame, body);
+                var rb = flame.GetComponent<Rigidbody>();
+                if (rb != null)
+                {
+                    rb.velocity =
+                        Quaternion.Euler(0f, yaw, 0f) * puppet.up * 700f;
+                }
+
+                FlamesShown++;
+            }
+        }
+
+        /// A puppet's flame: it touches nothing (Flame.onCollideWith does
+        /// nothing once it isn't active) and goes through its puppet.
+        private static void Harmless(GameObject flame, Collider body)
+        {
+            var f = flame.GetComponent<Flame>();
+            if (f != null)
+            {
+                f.isActive = false;
+            }
+
+            var own = flame.GetComponent<Collider>();
+            if (own != null && body != null)
+            {
+                Physics.IgnoreCollision(own, body);
             }
         }
 

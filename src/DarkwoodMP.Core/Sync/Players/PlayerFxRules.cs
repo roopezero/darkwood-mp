@@ -186,6 +186,46 @@ namespace DarkwoodMP.Sync.Players
 
         /// A shot is dropped with no owner. Otherwise it's relayed before
         /// the puppet is looked for.
+        /// The most projectiles shown for one shot of a puppet's gun.
+        public const int MaxProjectiles = 16;
+
+        /// The widest spread shown, degrees either side of the aim.
+        public const float MaxSpread = 45f;
+
+        /// How many of a puppet's shot's projectiles are shown: as many as
+        /// it sent, at most MaxProjectiles, and none without an item.
+        public static int ProjectilesShown(bool item, int sent)
+        {
+            if (!item || sent <= 0)
+            {
+                return 0;
+            }
+
+            if (sent > MaxProjectiles)
+            {
+                return MaxProjectiles;
+            }
+
+            return sent;
+        }
+
+        /// The spread a puppet's projectiles are shown with: what it sent,
+        /// from 0 to MaxSpread (a bad number counts as none).
+        public static float SpreadShown(float sent)
+        {
+            if (float.IsNaN(sent) || sent < 0f)
+            {
+                return 0f;
+            }
+
+            if (sent > MaxSpread)
+            {
+                return MaxSpread;
+            }
+
+            return sent;
+        }
+
         public static FxDrop TakesShot(ulong owner)
         {
             if (owner == 0)

@@ -550,6 +550,7 @@ namespace DarkwoodMP.World
             MapScenarioSavage.Register();
             MapScenarioKnock.Register();
             MapScenarioPush.Register();
+            MapScenarioFlames.Register();
             MapScenarioRepair.Register();
             MapScenarioWbRows.Register();
             MapScenarioLights.Register();

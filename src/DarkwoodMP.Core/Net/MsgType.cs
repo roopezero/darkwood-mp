@@ -351,8 +351,12 @@ namespace DarkwoodMP.Net
         /// <summary>
         /// Either way: u64 player, str muzzle prefab (in the FX pool, "" none),
         /// str muzzle particles (FX pool, "" none), u8 flash (1:
-        /// FX/Muzzle/PistolFlash too), vec3 muzzle offset (x right, y up): that
-        /// player fired a gun.
+        /// FX/Muzzle/PistolFlash too), vec3 muzzle offset (x right, y up), str
+        /// the gun's item type when it fires projectiles (InvItem.item: a
+        /// flamethrower's flames; "" for a gun that doesn't), u8 projectiles a
+        /// shot, f32 spread (degrees either side of the aim): that player
+        /// fired a gun. The puppet's game shows the same projectiles, from
+        /// its own item database, harmless (PuppetFx).
         /// </summary>
         PlayerShot = 51,
         /// <summary>
