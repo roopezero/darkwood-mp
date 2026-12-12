@@ -85,6 +85,7 @@ namespace DarkwoodMP.World
             Add("epilogue-burned", Burned, timeout: 60f);
             Add("epilogue-crawl-die", CrawlDie, timeout: 60f);
             Add("epilogue-held", Held, timeout: 60f);
+            Add("epilogue-unhurt", Unhurt, timeout: 10f);
             Add("epilogue-pan", PanStep, timeout: 150f);
             Add("epilogue-credits", Credits, timeout: 120f);
             Add("epilogue-menu", Menu, timeout: 120f);

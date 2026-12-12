@@ -53,7 +53,8 @@ while time.time() - t0 < SECS and not stop and not (UNTIL and UNTIL <= seen):
     if fx_step < 3 and now >= fx_at:
         if fx_step == 0:
             s.sendall(own_fx(50, bytes([2]) + s16("player_melee_hit") + struct.pack("<f", 1.0) + s16("footsteps_grass") + struct.pack("<f", 0.5)))
-            s.sendall(own_fx(51, s16("") + s16("") + bytes([1]) + struct.pack("<fff", 0, 10, 0)))
+            s.sendall(own_fx(51, s16("") + s16("") + bytes([1]) + struct.pack("<fff", 0, 10, 0)
+                             + s16("") + bytes([0]) + struct.pack("<f", 0)))  # no projectiles
             s.sendall(own_fx(52, bytes([1]) + s16("FX/Bloodsplats/Shotsplat_stay") + struct.pack("<ff", 0, 45)))
         elif fx_step == 1:
             s.sendall(own_fx(52, bytes([2]) + s16("fire_flamesV2_burningEnemy_01") + s16("fire_loop_01")))

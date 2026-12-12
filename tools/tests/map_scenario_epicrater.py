@@ -39,8 +39,11 @@ POST = [
     ("host", "epicrater-enemies", "being", {"settle": 0}),
     ("client", "epicrater-enemies", "{host:1}", {"settle": 0}),
     # The crawl to death, the pan and the outcomes, as in map_scenario_epilogue.py.
+    # The client's burning forest can't kill them while the host's crawl alone is checked.
+    ("client", "epilogue-unhurt", "on"),
     ("host", "epilogue-crawl-die", {"settle": 0}),
     ("host", "epilogue-held", {"settle": 0}),
+    ("client", "epilogue-unhurt", "off"),
     ("client", "epilogue-crawl-die", {"settle": 0}),
     ("host", "epilogue-pan", {"settle": 0}),
     ("client", "epilogue-pan", {"settle": 0}),

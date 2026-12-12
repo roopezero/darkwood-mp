@@ -54,8 +54,11 @@ else:
     POST += [
         ("host", "epilogue-burn", {"settle": 0}),
         ("client", "epilogue-burned"),
+        # The client's burning forest can't kill them while the host's crawl alone is checked.
+        ("client", "epilogue-unhurt", "on"),
         ("host", "epilogue-crawl-die", {"settle": 0}),
         ("host", "epilogue-held", {"settle": 0}),
+        ("client", "epilogue-unhurt", "off"),
         ("client", "epilogue-crawl-die", {"settle": 0}),
         ("host", "epilogue-pan", {"settle": 0}),
         ("client", "epilogue-pan", {"settle": 0}),

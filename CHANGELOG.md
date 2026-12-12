@@ -2,6 +2,19 @@
 
 Newest first. "Protocol N" is the network version: players can only play together when their mod versions have the same protocol. Each entry says how the change was tested; unless it says real players tried it, it was tested with scripted players and the two-game map test only.
 
+## 0.30.0
+
+*Protocol 32: doesn't play with 0.29.x. Everyone must update.*
+
+- **Start at: Epilogue starts in the epilogue.** The new game used to load chapter 1, show its title and world for a moment, then go into the epilogue. Now it goes from the loading screen straight to the epilogue's title and its first part.
+- **The street building's cellar doesn't black out the street for the others.** Taking the stairs down swaps the building's whole ground floor for the cellar and its darkness. That happened in every game, so a friend going down left a black wall across the street for a player outside. Now the stairs swap the floors only for whoever takes them. Furniture moved on a floor you can't see is where it was left when you get there.
+- **Moving on through the epilogue together works for a joiner's stairs and doesn't push anyone twice.** The host refused a joiner's walk up the street's stairs (the game names the next part there, not an outcome the host knew), so the joiner went to the hallway alone, and from then on each of the host's moves pushed the joiner one part further (the host's stairs sent them home, the host's home sent them to the crater). Now the host takes the joiner's stairs and everyone goes on together, and a move counts only in the part it was made in.
+- **A joiner's credits take the host to the credits.** When a joiner's outcomes screen ended first, the joiner got the credits and the host was left in the epilogue. Now the host follows, unless its own outcomes screen is showing (its end then takes everyone).
+- **Reload the host's world works in the epilogue.** It now waits for the old world to go before going back into the host's part, instead of giving up and showing the end screen.
+- **A friend's flamethrower shows its flames.** You saw only puffs at their gun; the flames themselves were made in the shooter's game alone. Now everyone sees them fly from the shooter. They only show: the shooter's own flames do the burning.
+
+How it was tested: the build, the core's unit tests (7,814, with new ones for the walker's own floor swap, the part a move came from, the fallback outcome, the late join's wait, the credits and the flames) and the formatting rules' tests; the scripted-peer tests `capture`, `handshake`, `host-combat`, `client-enemies`, `client-chars`, `host-end`, `client-epilogue` and `client-world`, with no exceptions; and two-game map batteries on Linux, all passing: new `map:epicellar` (each player taking the cellar stairs in turn, the other's floors checked, and furniture dragged on a floor the other game hides), new `map:epistairs` and `map:epistairs2` (the street's real stairs taken by the client, then the host: both games reach the corridor and stay; the client's alone took it to the corridor before the fix), new `map:epiresync` (Resync in the corridor, then the client's credits take the host along), new `map:epicredits`, new `map:flames` (each player fires the flamethrower; the other game shows every flame, and nobody is hurt), `map:epilogue_start` (the epilogue starts as the loading ends; frames taken every 0.4 s showed black, the game's EPILOGUE title, then the first part), `map:epilogue_late`, `map:epistreet`, `map:epiapt`, `map:epilogue`, `map:epicrater`, `map:dreams`, `map:view` and `map:shortcut`. `map:epicrater` failed on 0.29.4 too: since 0.29.4 undresses everyone in the crater, the client could burn to death by itself while the test checked that the host's crawl alone doesn't start the pan; the test now keeps the client unhurt for that check (in `map:epilogue`, `map:epihole` and `map:epihole2` too).
+
 ## 0.29.4
 
 *Protocol 31: plays with 0.29.3, 0.29.2 and 0.29.1.*

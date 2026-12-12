@@ -221,6 +221,24 @@ namespace DarkwoodMP.World
             }
         }
 
+        /// <summary>
+        /// "epilogue-unhurt on|off": our player takes no damage
+        /// (CharBase.invulnerable), so the burning forest can't kill them
+        /// while the other player's crawl is checked (epilogue-held); off
+        /// before their own crawl.
+        /// </summary>
+        private static IEnumerator Unhurt(string[] a, Result r)
+        {
+            P.invulnerable = a[0] == "on";
+            r.Info = $"invulnerable {P.invulnerable}; alive {P.alive}";
+            if (!P.alive)
+            {
+                r.Fail($"already dead: {r.Info}");
+            }
+
+            yield break;
+        }
+
         private static IEnumerator ExitCredits()
         {
             yield return new WaitForSeconds(3f);
