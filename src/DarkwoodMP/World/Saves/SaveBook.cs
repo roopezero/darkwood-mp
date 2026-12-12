@@ -44,7 +44,7 @@ namespace DarkwoodMP.World
             public List<Player> Players = new List<Player>();
 
             // Start Game's "Start at: Epilogue": the game goes into the
-            // epilogue once its world is ready (World.Story.EpilogueStart)
+            // epilogue as its loading ends (World.Story.EpilogueStart)
             public bool AtEpilogue;
 
             // and the Talking Tree burned as it starts

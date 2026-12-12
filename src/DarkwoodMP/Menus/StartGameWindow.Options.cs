@@ -129,9 +129,8 @@ namespace DarkwoodMP.Menus
 
             Ui.Text(
                 f,
-                "For trying the ending together: you start in chapter 1. "
-                    + "Once everyone has joined, press \"Start the "
-                    + "epilogue\" in the Multiplayer window.",
+                "For trying the ending together: you start right in the "
+                    + "epilogue, and the others join you there.",
                 MenuSkin.Dim);
         }
 

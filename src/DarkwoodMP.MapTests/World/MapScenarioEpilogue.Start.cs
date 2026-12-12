@@ -19,8 +19,9 @@ namespace DarkwoodMP.World
 
         /// <summary>
         /// "epilogue-started" (host): the game started at the epilogue went
-        /// into its first part by itself once its world was ready (no step
-        /// of ours ran), and it is the shared epilogue, which others join.
+        /// into its first part by itself as its loading ended, before
+        /// chapter 1 was shown (no step of ours ran), and it is the shared
+        /// epilogue, which others join.
         /// </summary>
         private static IEnumerator Started(string[] a, Result r)
         {
@@ -32,14 +33,20 @@ namespace DarkwoodMP.World
             }
 
             yield return new WaitForSeconds(2f);
-            Verdict may = Plugin.Instance.Host.EpilogueStart.MayStart();
+            var start = Plugin.Instance.Host.EpilogueStart;
+            Verdict may = start.MayStart();
             r.Info =
-                $"{Where()}; may start again: {Refusals.Text(may)} (slot "
+                $"{Where()}; at load: {start.StartedAtLoad}; may start "
+                    + $"again: {Refusals.Text(may)} (slot "
                     + $"{Core.currentProfile.id}, the Tree "
                     + $"{SaveBook.TreeAt(Core.currentProfile.id)})";
             if (!InPart(Chapters.EpilogueDream))
             {
                 r.Fail($"not in the epilogue: {r.Info}");
+            }
+            else if (!start.StartedAtLoad)
+            {
+                r.Fail($"not started as the loading ended: {r.Info}");
             }
             else if (!Playing() || Coop.Current.Dreaming.Shared == null)
             {

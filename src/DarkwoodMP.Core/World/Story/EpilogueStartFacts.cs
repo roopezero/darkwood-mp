@@ -10,7 +10,7 @@ namespace DarkwoodMP.World.Story
         /// This game is a joiner's.
         public bool Joiner { get; init; }
 
-        /// WorldShare.WorldReady: the world has loaded.
+        /// The world has been built (Core.worldGenFinished).
         public bool InWorld { get; init; }
 
         /// Dreams.dreaming, or a dream on its way (wantToDream).
@@ -18,11 +18,5 @@ namespace DarkwoodMP.World.Story
 
         /// Player.inEpilogue, or the shared epilogue (EpilogueSync.Playing).
         public bool InEpilogue { get; init; }
-
-        /// The epilogue was already started in this world.
-        public bool Started { get; init; }
-
-        /// How long the world has been ready (0: it isn't).
-        public Seconds ReadyFor { get; init; }
     }
 }

@@ -101,67 +101,6 @@ namespace DarkwoodMP.Tests.World.Story
             }
         }
 
-        public class StartsNow
-        {
-            /// Ready for long enough, not started yet.
-            static readonly EpilogueStartFacts Due = Ready with
-            {
-                ReadyFor = new Seconds(EpilogueStartRules.StartAfter),
-            };
-
-            [Fact]
-            public void Starts_the_epilogue_once_the_world_has_been_ready()
-            {
-                EpilogueStartRules.StartsNow(Due).ShouldBeTrue();
-            }
-
-            [Fact]
-            public void Waits_a_moment_after_the_world_is_ready()
-            {
-                var game = Due with { ReadyFor = new Seconds(1f) };
-
-                EpilogueStartRules.StartsNow(game).ShouldBeFalse();
-            }
-
-            [Fact]
-            public void Starts_it_once_per_world()
-            {
-                var game = Due with { Started = true };
-
-                EpilogueStartRules.StartsNow(game).ShouldBeFalse();
-            }
-
-            [Fact]
-            public void Leaves_a_save_that_went_back_into_the_epilogue()
-            {
-                var game = Due with { Dreaming = true };
-
-                EpilogueStartRules.StartsNow(game).ShouldBeFalse();
-            }
-
-            [Fact]
-            public void Leaves_a_joiners_game()
-            {
-                var game = Due with { Joiner = true };
-
-                EpilogueStartRules.StartsNow(game).ShouldBeFalse();
-            }
-
-            [Fact]
-            public void Leaves_a_game_not_started_there()
-            {
-                var game = Due with { AtEpilogue = false };
-
-                EpilogueStartRules.StartsNow(game).ShouldBeFalse();
-            }
-
-            [Fact]
-            public void Pins_the_wait()
-            {
-                EpilogueStartRules.StartAfter.ShouldBe(3f);
-            }
-        }
-
         public class MayStart
         {
             [Fact]

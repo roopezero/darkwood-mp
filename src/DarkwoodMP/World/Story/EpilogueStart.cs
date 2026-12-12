@@ -5,50 +5,75 @@ namespace DarkwoodMP.World.Story
     /// <summary>
     /// A new game started at the epilogue (Start Game's "Start at:
     /// Epilogue"), for trying the ending together without playing the whole
-    /// game. The game starts as chapter 1 with the prologue skipped, and its
-    /// SaveBook record is marked. A moment after its world is ready (so the
-    /// hosting that Start Game asked for is up), Update sets the chosen story
-    /// flags (the Talking Tree burned or not), sends them to any joiners at
-    /// once (FlagsSync.FlushNow) and runs the game's own last step,
-    /// startDream into the epilogue. The game saves on its way into the
+    /// game. The game builds chapter 1's world with the prologue skipped,
+    /// and its SaveBook record is marked. Where the game would lift the
+    /// loading screen and show chapter 1 (WorldGenerator.tweenLoading),
+    /// BeforeReveal covers the screen in black and skips chapter 1's title,
+    /// and AfterReveal sets the chosen story flags (the Talking Tree burned
+    /// or not) and runs the game's own last step, startDream into the
+    /// epilogue, which lifts the black as its first part starts. So the
+    /// chapter 1 world is never seen. The game saves on its way into the
     /// first part, so continuing that save goes back into the epilogue by
-    /// itself. The others join the epilogue while it plays (EpilogueSync's
-    /// late join). Rules: EpilogueStartRules.
+    /// itself. Hosting starts once the epilogue plays, and the others join
+    /// it there (EpilogueSync's late join). Rules: EpilogueStartRules.
     /// </summary>
     internal sealed class EpilogueStart
     {
-        /// When the world was first seen ready (realtime; below 0: it isn't).
-        private float _readyAt = -1f;
+        /// tweenLoading is running for an epilogue start.
+        private bool _starting;
 
-        /// The epilogue was started in this world.
-        private bool _started;
+        /// That load is a new game's: the game's reveal of a new game (the
+        /// chapter's title, then the world) is skipped, and the loading
+        /// screen is lifted here.
+        private bool _fresh;
+
+        /// The last epilogue start in this process ran as a loading ended,
+        /// behind the black (the map test checks it).
+        public bool StartedAtLoad { get; private set; }
 
         /// Whether the epilogue may start now, or why not.
         public Verdict MayStart() => EpilogueStartRules.MayStart(FactsOf());
 
-        /// Each frame (Plugin.Update): the epilogue starts by itself once the
-        /// rules say so, once per world.
-        public void Update()
+        /// <summary>
+        /// Before WorldGenerator.tweenLoading: for a game started at the
+        /// epilogue, black over everything, and Core.loadedGame held true
+        /// through it so it wakes the player up as for a loaded save,
+        /// without chapter 1's title and fade in.
+        /// </summary>
+        public void BeforeReveal()
         {
-            if (!WorldShare.WorldReady)
-            {
-                _readyAt = -1f;
-                _started = false;
-                return;
-            }
-
-            if (_readyAt < 0f)
-            {
-                _readyAt = Time.realtimeSinceStartup;
-            }
-
-            if (!EpilogueStartRules.StartsNow(FactsOf()))
+            _starting = !MayStart().Refused;
+            if (!_starting)
             {
                 return;
             }
 
-            _started = true;
-            Start();
+            _fresh = !Core.loadedGame && !Core.loadingGame;
+            GameObject black = Singleton<UI>.Instance.blackScreenTop;
+            black.SetActive(true);
+            black.GetComponent<tk2dSprite>().color = Color.black;
+            if (_fresh)
+            {
+                Core.loadedGame = true;
+            }
+        }
+
+        /// After WorldGenerator.tweenLoading: the epilogue starts.
+        public void AfterReveal()
+        {
+            if (!_starting)
+            {
+                return;
+            }
+
+            _starting = false;
+            if (_fresh)
+            {
+                Core.loadedGame = false;
+                Singleton<WorldGenerator>.Instance.hideLoadingScreen();
+            }
+
+            StartedAtLoad = !Start().Refused;
         }
 
         /// Sets the flags and runs the step, if it may.
@@ -90,8 +115,9 @@ namespace DarkwoodMP.World.Story
 
         private EpilogueStartFacts FactsOf()
         {
+            bool built = WorldShare.InWorld && Core.worldGenFinished();
             bool atEpilogue = false;
-            if (Core.currentProfile != null && WorldShare.InWorld)
+            if (Core.currentProfile != null && built)
             {
                 atEpilogue = SaveBook.AtEpilogue(Core.currentProfile.id);
             }
@@ -116,21 +142,13 @@ namespace DarkwoodMP.World.Story
                 inEpilogue = true;
             }
 
-            float readyFor = 0f;
-            if (_readyAt >= 0f)
-            {
-                readyFor = Time.realtimeSinceStartup - _readyAt;
-            }
-
             return new EpilogueStartFacts
             {
                 AtEpilogue = atEpilogue,
                 Joiner = session.IsClient,
-                InWorld = WorldShare.WorldReady,
+                InWorld = built,
                 Dreaming = dreaming,
                 InEpilogue = inEpilogue,
-                Started = _started,
-                ReadyFor = new Seconds(readyFor),
             };
         }
     }

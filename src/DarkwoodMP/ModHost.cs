@@ -261,7 +261,7 @@ namespace DarkwoodMP
         public Func<UnityEngine.Vector2> TestMouse;
 
         /// A new game started at the epilogue: it goes into the epilogue
-        /// once its world is ready (World.Story.EpilogueStart).
+        /// as its loading ends (World.Story.EpilogueStart).
         internal readonly World.Story.EpilogueStart EpilogueStart =
             new World.Story.EpilogueStart();
 

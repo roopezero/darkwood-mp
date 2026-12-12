@@ -4,9 +4,9 @@ using System.Collections.Generic;
 namespace DarkwoodMP.World.Story
 {
     /// A new game started at the epilogue, for trying the ending together:
-    /// it starts as chapter 1 with the prologue skipped, and goes into the
-    /// epilogue by itself a moment after its world has loaded. The others
-    /// join it there (EpilogueSync's late join).
+    /// it builds chapter 1's world with the prologue skipped, and goes into
+    /// the epilogue as its loading ends, before chapter 1 is shown. The
+    /// others join it there (EpilogueSync's late join).
     public static class EpilogueStartRules
     {
         /// The story flag of the Talking Tree burned (Flags.cs).
@@ -56,25 +56,8 @@ namespace DarkwoodMP.World.Story
             return TreeFate.Standing;
         }
 
-        /// Seconds (realtime) the world has been ready before the epilogue
-        /// starts by itself: hosting begins as the world is ready
-        /// (HostStart), so the epilogue starts with the session up.
-        public const float StartAfter = 3f;
-
-        /// Whether the epilogue starts by itself now: it may, it wasn't
-        /// started in this world yet, and the world has been ready for
-        /// StartAfter.
-        public static bool StartsNow(in EpilogueStartFacts game)
-        {
-            if (game.Started || game.ReadyFor.Value < StartAfter)
-            {
-                return false;
-            }
-
-            return !MayStart(game).Refused;
-        }
-
-        /// Whether the epilogue may start now.
+        /// Whether the epilogue may start now (as the loading ends:
+        /// WorldGenerator.tweenLoading).
         public static Verdict MayStart(in EpilogueStartFacts game)
         {
             if (!game.AtEpilogue)
